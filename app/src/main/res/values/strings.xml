@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Artopia</string>
+    <string name="brand_name">ArtSphere</string>
+    <string name="brand_tagline">Discover · Collect · Own Art</string>
+    <string name="skip">Skip</string>
+    <string name="next">Next -></string>
+    <string name="explore">Explore -></string>
+    <string name="onboarding_1_title">Explore\nthe Timeless\nBeauty of Art</string>
+    <string name="onboarding_1_subtitle">From masterpieces to\nmodern creations</string>
+    <string name="onboarding_2_title">Curate\nYour Personal\nGallery</string>
+    <string name="onboarding_2_subtitle">Collect rare physical\nand digital artworks</string>
+    <string name="onboarding_3_title">Connect\nWith World\nRenowned Artists</string>
+    <string name="onboarding_3_subtitle">Auction, trade and\nown exclusive pieces</string>
+    <string name="badge_masterpieces">Masterpieces</string>
+    <string name="badge_curated">Curated</string>
+    <string name="badge_exclusives">Exclusives</string>
+    <string name="brand_logo_desc">ArtSphere Brand Logo</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">أرتوبيا</string>
+    <string name="brand_name">أرتسفير</string>
+    <string name="brand_tagline">اكتشف · اجمع · امتلك الفن</string>
+    <string name="skip">تخطي</string>
+    <string name="next">التالي -></string>
+    <string name="explore">استكشف -></string>
+    <string name="onboarding_1_title">استكشف\nالجمال الخالد\nللفن</string>
+    <string name="onboarding_1_subtitle">من التحف الفنية إلى\nالإبداعات الحديثة</string>
+    <string name="onboarding_2_title">أنشئ\nمعرضك الفني\nالخاص</string>
+    <string name="onboarding_2_subtitle">اجمع أعمالاً فنية\nنادرة ورقمية</string>
+    <string name="onboarding_3_title">تواصل\nمع أشهر الفنانين\nالعالميين</string>
+    <string name="onboarding_3_subtitle">زايد، تداول وامتلك\nقطعاً حصرية</string>
+    <string name="badge_masterpieces">تحف فنية</string>
+    <string name="badge_curated">مختارات</string>
+    <string name="badge_exclusives">حصريات</string>
+    <string name="brand_logo_desc">شعار أرتسفير</string>
+</resources>
