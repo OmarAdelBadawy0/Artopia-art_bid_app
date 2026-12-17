@@ -2,6 +2,7 @@
     <string name="app_name">أرتوبيا</string>
     <string name="brand_name">أرتسفير</string>
     <string name="brand_tagline">اكتشف · اجمع · امتلك الفن</string>
+    <string name="brand_tagline_everyone">الفن للجميع</string>
     <string name="skip">تخطي</string>
     <string name="next">التالي -></string>
     <string name="explore">استكشف -></string>
@@ -15,4 +16,29 @@
     <string name="badge_curated">مختارات</string>
     <string name="badge_exclusives">حصريات</string>
     <string name="brand_logo_desc">شعار أرتسفير</string>
+
+    <!-- Auth Strings -->
+    <string name="welcome_back">مرحباً بعودتك</string>
+    <string name="sign_in_subtitle">سجل الدخول لمتابعة رحلتك الفنية</string>
+    <string name="create_your_account">أنشئ حسابك</string>
+    <string name="join_community">انضم إلى مجتمع محبي الفن</string>
+    <string name="full_name_hint">الاسم الكامل</string>
+    <string name="email_or_username_hint">البريد الإلكتروني أو اسم المستخدم</string>
+    <string name="email_address_hint">عنوان البريد الإلكتروني</string>
+    <string name="password_hint">كلمة المرور</string>
+    <string name="confirm_password_hint">تأكيد كلمة المرور</string>
+    <string name="forgot_password">نسيت كلمة المرور؟</string>
+    <string name="sign_in_button">تسجيل الدخول</string>
+    <string name="create_account_button">إنشاء حساب</string>
+    <string name="or_continue_with">أو المتابعة باستخدام</string>
+    <string name="or_sign_up_with">أو التسجيل باستخدام</string>
+    <string name="dont_have_account">ليس لديك حساب؟</string>
+    <string name="already_have_account">لديك حساب بالفعل؟</string>
+    <string name="sign_up_link">إنشاء حساب</string>
+    <string name="sign_in_link">تسجيل الدخول</string>
+    <string name="i_agree_to">أوافق على&#160;</string>
+    <string name="terms_of_service">شروط الخدمة</string>
+    <string name="and_text">&#160;و&#160;</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="toggle_password_visibility">تبديل إظهار كلمة المرور</string>
 </resources>
