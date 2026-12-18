@@ -39,7 +39,7 @@ sealed interface AuthIntent {
     data object OnSignInSubmit : AuthIntent
     data object OnSignUpSubmit : AuthIntent
     data object OnGoogleAuthClicked : AuthIntent
-    data object OnAppleAuthClicked : AuthIntent
+    data object OnInstagramAuthClicked : AuthIntent
     data object OnForgotPasswordClicked : AuthIntent
 }
 

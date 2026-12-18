@@ -15,7 +15,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+@HiltViewModel
+class AuthViewModel @Inject constructor() : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
@@ -39,7 +43,7 @@ class AuthViewModel : ViewModel() {
             AuthIntent.OnSignInSubmit -> handleSignInSubmit()
             AuthIntent.OnSignUpSubmit -> handleSignUpSubmit()
             AuthIntent.OnGoogleAuthClicked -> sendEffect(AuthUiEffect.ShowToast("Google Sign In clicked"))
-            AuthIntent.OnAppleAuthClicked -> sendEffect(AuthUiEffect.ShowToast("Apple Sign In clicked"))
+            AuthIntent.OnInstagramAuthClicked -> sendEffect(AuthUiEffect.ShowToast("Instagram Sign In clicked"))
             AuthIntent.OnForgotPasswordClicked -> sendEffect(AuthUiEffect.ShowToast("Forgot Password clicked"))
         }
     }

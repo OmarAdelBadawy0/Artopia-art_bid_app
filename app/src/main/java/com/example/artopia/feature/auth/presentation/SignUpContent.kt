@@ -293,7 +293,7 @@ fun SignUpContent(
         // Social Buttons
         SocialAuthButtonsRow(
             onGoogleClick = { onIntent(AuthIntent.OnGoogleAuthClicked) },
-            onAppleClick = { onIntent(AuthIntent.OnAppleAuthClicked) },
+            onInstagramClick = { onIntent(AuthIntent.OnInstagramAuthClicked) },
             modifier = Modifier.fillMaxWidth()
         )
 
