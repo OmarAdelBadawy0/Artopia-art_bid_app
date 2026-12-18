@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">أرتوبيا</string>
-    <string name="brand_name">أرتسفير</string>
+    <string name="brand_name">أرتوبيا</string>
     <string name="brand_tagline">اكتشف · اجمع · امتلك الفن</string>
     <string name="brand_tagline_everyone">الفن للجميع</string>
     <string name="skip">تخطي</string>
@@ -15,7 +15,7 @@
     <string name="badge_masterpieces">تحف فنية</string>
     <string name="badge_curated">مختارات</string>
     <string name="badge_exclusives">حصريات</string>
-    <string name="brand_logo_desc">شعار أرتسفير</string>
+    <string name="brand_logo_desc">شعار أرتوبيا</string>
 
     <!-- Auth Strings -->
     <string name="welcome_back">مرحباً بعودتك</string>
@@ -41,4 +41,54 @@
     <string name="and_text">&#160;و&#160;</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
     <string name="toggle_password_visibility">تبديل إظهار كلمة المرور</string>
+    <string name="google_sign_in">تسجيل الدخول باستخدام جوجل</string>
+    <string name="instagram_sign_in">تسجيل الدخول باستخدام إنستغرام</string>
+
+    <!-- Home & Auction Strings -->
+    <string name="find_your_next_masterpiece">ابحث عن تحفتك\nالفنية القادمة</string>
+    <string name="categories">الفئات</string>
+    <string name="see_all">عرض الكل -></string>
+    <string name="see_all_simple">عرض الكل</string>
+    <string name="trending_auctions">المزادات الشائعة</string>
+    <string name="live_auction">مزاد مباشر</string>
+    <string name="category_paintings">لوحات</string>
+    <string name="category_sculptures">منحوتات</string>
+    <string name="category_digital_art">فن رقمي</string>
+    <string name="category_crafts">حرف يدوية</string>
+    <string name="category_photography">تصوير فوتوغرافي</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_explore">استكشف</string>
+    <string name="nav_live_bids">المزادات</string>
+    <string name="nav_list">إضافة</string>
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_profile">الملف الشخصي</string>
+
+    <!-- Auction Detail & Bidding Strings -->
+    <string name="remaining_time_format">%s متبقي</string>
+    <string name="start_price_label">سعر البداية</string>
+    <string name="buyout_price_label">الشراء الفوري</string>
+    <string name="estimate_label">التقدير</string>
+    <string name="current_bid_label">العرض الحالي</string>
+    <string name="min_bid_label">الحد الأدنى: $%s</string>
+    <string name="place_your_bid_btn">قدم عرضك</string>
+    <string name="place_your_bid_title">قدم عرضك</string>
+    <string name="enable_auto_bid">تفعيل المزايدة التلقائية</string>
+    <string name="auto_bid_subtitle">يقوم النظام بالمزايدة تدريجياً حتى حدك الأقصى</string>
+    <string name="escrow_protection_title">عرضك: $%s · حماية الضمان</string>
+    <string name="escrow_protection_desc">تُحفظ الأموال بأمان في الحساب الضامن حتى تأكيد الاستلام</string>
+    <string name="confirm_bid_button">تأكيد العرض ($%s)</string>
+    <string name="dimensions_info">الأبعاد:\n120 × 90 سم  ·  موثقة 1/1  ·  الشحن من مدريد</string>
+    <string name="time_ago_s">منذ %s ثانية</string>
+    <string name="bid_placed_success">تم تقديم العرض بنجاح!</string>
+
+    <!-- Content Descriptions & Accessibility -->
+    <string name="nav_back_desc">رجوع</string>
+    <string name="share_desc">مشاركة</string>
+    <string name="options_desc">خيارات</string>
+    <string name="favorite_desc">المفضلة</string>
+    <string name="notifications_desc">الإشعارات</string>
+    <string name="search_desc">بحث</string>
+    <string name="default_user_name">أليكس نوفا</string>
+    <string name="you_suffix">(أنت)</string>
 </resources>

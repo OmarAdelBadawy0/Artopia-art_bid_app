@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Artopia</string>
-    <string name="brand_name">ArtSphere</string>
+    <string name="brand_name">Artopia</string>
     <string name="brand_tagline">Discover · Collect · Own Art</string>
     <string name="brand_tagline_everyone">Art for Everyone</string>
     <string name="skip">Skip</string>
@@ -15,7 +15,7 @@
     <string name="badge_masterpieces">Masterpieces</string>
     <string name="badge_curated">Curated</string>
     <string name="badge_exclusives">Exclusives</string>
-    <string name="brand_logo_desc">ArtSphere Brand Logo</string>
+    <string name="brand_logo_desc">Artopia Brand Logo</string>
 
     <!-- Auth Strings -->
     <string name="welcome_back">Welcome Back</string>
@@ -41,4 +41,54 @@
     <string name="and_text">&#160;and&#160;</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="toggle_password_visibility">Toggle password visibility</string>
+    <string name="google_sign_in">Google Sign In</string>
+    <string name="instagram_sign_in">Instagram Sign In</string>
+
+    <!-- Home & Auction Strings -->
+    <string name="find_your_next_masterpiece">Find your next\nmasterpiece</string>
+    <string name="categories">Categories</string>
+    <string name="see_all">See all -></string>
+    <string name="see_all_simple">See All</string>
+    <string name="trending_auctions">Trending Auctions</string>
+    <string name="live_auction">Live Auction</string>
+    <string name="category_paintings">Paintings</string>
+    <string name="category_sculptures">Sculptures</string>
+    <string name="category_digital_art">Digital Art</string>
+    <string name="category_crafts">Crafts</string>
+    <string name="category_photography">Photography</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_explore">Explore</string>
+    <string name="nav_live_bids">Live Bids</string>
+    <string name="nav_list">List</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auction Detail & Bidding Strings -->
+    <string name="remaining_time_format">%s remaining</string>
+    <string name="start_price_label">Start Price</string>
+    <string name="buyout_price_label">Buyout Price</string>
+    <string name="estimate_label">Estimate</string>
+    <string name="current_bid_label">Current bid</string>
+    <string name="min_bid_label">Min. Bid: $%s</string>
+    <string name="place_your_bid_btn">Place your Bid</string>
+    <string name="place_your_bid_title">Place Your Bid</string>
+    <string name="enable_auto_bid">Enable Auto-Bid (Proxy)</string>
+    <string name="auto_bid_subtitle">System bids incrementally up to your limit</string>
+    <string name="escrow_protection_title">Your Bid: $%s · Escrow Protection</string>
+    <string name="escrow_protection_desc">Funds held securely in escrow until delivery confirmed</string>
+    <string name="confirm_bid_button">Confirm Bid ($%s)</string>
+    <string name="dimensions_info">Dimensions:\n120 × 90 cm  ·  Certified 1/1  ·  Ships from Madrid</string>
+    <string name="time_ago_s">%ss ago</string>
+    <string name="bid_placed_success">Bid placed successfully!</string>
+
+    <!-- Content Descriptions & Accessibility -->
+    <string name="nav_back_desc">Back</string>
+    <string name="share_desc">Share</string>
+    <string name="options_desc">Options</string>
+    <string name="favorite_desc">Favorite</string>
+    <string name="notifications_desc">Notifications</string>
+    <string name="search_desc">Search</string>
+    <string name="default_user_name">Alex Nova</string>
+    <string name="you_suffix">(You)</string>
 </resources>
