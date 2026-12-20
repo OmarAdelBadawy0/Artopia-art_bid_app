@@ -2,6 +2,7 @@ package com.example.artopia.feature.auction.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.artopia.core.data.repository.AuctionRepository
 import com.example.artopia.feature.auction.contract.AuctionIntent
 import com.example.artopia.feature.auction.contract.AuctionUiEffect
 import com.example.artopia.feature.auction.contract.AuctionUiState
@@ -20,6 +21,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuctionViewModel @Inject constructor(
+    private val auctionRepository: AuctionRepository,
     private val calculateBidProgressUseCase: CalculateBidProgressUseCase
 ) : ViewModel() {
 
@@ -62,7 +64,10 @@ class AuctionViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmittingBid = true) }
-            delay(800)
+
+            // Send bid to Supabase
+            auctionRepository.placeBid(state.auction.id, newBidAmount, "Alex Nova")
+            delay(500)
 
             val newBid = BidHistory(
                 id = System.currentTimeMillis().toString(),

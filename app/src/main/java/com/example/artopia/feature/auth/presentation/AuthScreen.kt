@@ -34,7 +34,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.artopia.R
 import com.example.artopia.core.preferences.AppLanguage
 import com.example.artopia.core.preferences.AppTheme
@@ -43,13 +42,14 @@ import com.example.artopia.feature.auth.contract.AuthMode
 import com.example.artopia.feature.auth.contract.AuthUiEffect
 import com.example.artopia.feature.auth.contract.AuthUiState
 import com.example.artopia.ui.theme.ArtopiaTheme
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AuthScreen(
     modifier: Modifier = Modifier,
     onNavigateToHome: () -> Unit = {},
-    viewModel: AuthViewModel = viewModel()
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current

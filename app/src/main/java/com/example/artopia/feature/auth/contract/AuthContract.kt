@@ -11,15 +11,22 @@ enum class AuthMode {
 data class AuthUiState(
     val authMode: AuthMode = AuthMode.SIGN_IN,
     val signInEmail: String = "",
+    val signInEmailError: String? = null,
     val signInPassword: String = "",
+    val signInPasswordError: String? = null,
     val isSignInPasswordVisible: Boolean = false,
     val signUpFullName: String = "",
+    val signUpFullNameError: String? = null,
     val signUpEmail: String = "",
+    val signUpEmailError: String? = null,
     val signUpPassword: String = "",
+    val signUpPasswordError: String? = null,
     val isSignUpPasswordVisible: Boolean = false,
     val signUpConfirmPassword: String = "",
+    val signUpConfirmPasswordError: String? = null,
     val isSignUpConfirmPasswordVisible: Boolean = false,
     val termsAccepted: Boolean = false,
+    val termsError: String? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
