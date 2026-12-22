@@ -60,7 +60,7 @@
     <!-- Bottom Nav -->
     <string name="nav_explore">استكشف</string>
     <string name="nav_live_bids">المزادات</string>
-    <string name="nav_list">إضافة</string>
+    <string name="nav_list">القوائم</string>
     <string name="nav_studio">الاستوديو</string>
     <string name="nav_profile">الملف الشخصي</string>
 
@@ -91,4 +91,59 @@
     <string name="search_desc">بحث</string>
     <string name="default_user_name">أليكس نوفا</string>
     <string name="you_suffix">(أنت)</string>
+
+    <!-- Tabs Strings -->
+    <string name="title_live_auction">مزاد مباشر</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_ending_soon">ينتهي قريباً</string>
+    <string name="filter_my_bids">عروضي</string>
+    <string name="place_bid_btn">قدم عرضك</string>
+
+    <string name="title_my_lists">قوائمي</string>
+    <string name="subtitle_my_lists">مجموعتك الفنية ومشترياتك</string>
+    <string name="paid_artworks">الأعمال المدفوعة</string>
+    <string name="subtitle_paid_artworks">القطع التي قمت بشرائها</string>
+    <string name="paid_status">مدفوع ✓</string>
+    <string name="bid_active_status">العرض نشط</string>
+    <string name="wishlist">قائمة الرغبات</string>
+    <string name="subtitle_wishlist">العناصر المحفوظة</string>
+    <string name="create_new_list">+ قائمة جديدة</string>
+    <string name="add_to_list">إضافة للقائمة</string>
+    <string name="empty_paid_artworks_title">لا توجد أعمال مدفوعة</string>
+    <string name="empty_paid_artworks_sub">الأعمال الفنية التي تشتريها ستظهر هنا.</string>
+    <string name="empty_wishlist_title">قائمة الرغبات فارغة</string>
+    <string name="empty_wishlist_sub">استكشف المزادات وانقر على أيقونة القلب لحفظ العناصر.</string>
+    <string name="empty_creations_title">لا توجد إبداعات بعد</string>
+    <string name="empty_creations_sub">قم برفع أول عمل فني لبدء مجموعة الاستوديو الخاصة بك.</string>
+
+    <string name="title_artist_studio">استوديو الفنان</string>
+    <string name="subtitle_artist_studio">إدارة أعمالك ومبيعاتك</string>
+    <string name="upload_artwork">رفع عمل فني</string>
+    <string name="upload_artwork_subtitle">إنشاء قائمة أو مزاد جديد</string>
+    <string name="total_artworks">إجمالي الأعمال</string>
+    <string name="total_sales">إجمالي المبيعات</string>
+    <string name="followers">المتابعون</string>
+    <string name="artworks_count">12 عنصر</string>
+    <string name="my_creations">إبداعاتي</string>
+    <string name="status_published">منشور</string>
+    <string name="status_sold">تم البيع</string>
+    <string name="status_in_review">قيد المراجعة</string>
+    <string name="status_draft">مسودة</string>
+
+    <string name="user_name_profile">عمر عادل</string>
+    <string name="user_handle">\@omaradel</string>
+    <string name="user_bio">جامع تحف فنية، نحات ورسام مقيم في الإسكندرية. أستكشف الأشكال الكلاسيكية واللمسات المعاصرة.</string>
+    <string name="edit_profile">تعديل الملف</string>
+    <string name="stat_artworks">أعمال فنية</string>
+    <string name="stat_followers">متابع</string>
+    <string name="stat_bids">مزايدات</string>
+
+    <string name="menu_my_orders">طلباتي</string>
+    <string name="menu_my_orders_sub">تتبع مشترياتك</string>
+    <string name="menu_my_bids">مزايداتي</string>
+    <string name="menu_my_bids_sub">عرض سجل المزايدات</string>
+    <string name="menu_settings">الإعدادات</string>
+    <string name="menu_settings_sub">تفضيلات التطبيق والحساب</string>
+    <string name="menu_help">المساعدة والدعم</string>
+    <string name="menu_help_sub">احصل على المساعدة أو تواصل معنا</string>
 </resources>

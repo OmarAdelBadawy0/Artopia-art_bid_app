@@ -12,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.artopia.core.preferences.AppLanguage
 import com.example.artopia.core.preferences.AppTheme
 import com.example.artopia.feature.splashscreen.presentation.contract.SplashIntent
@@ -20,6 +19,7 @@ import com.example.artopia.feature.splashscreen.presentation.contract.SplashStep
 import com.example.artopia.feature.splashscreen.presentation.contract.SplashUiEffect
 import com.example.artopia.feature.splashscreen.presentation.contract.SplashUiState
 import com.example.artopia.feature.splashscreen.presentation.contract.defaultOnboardingPages
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.artopia.ui.theme.ArtopiaTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun SplashScreen(
     modifier: Modifier = Modifier,
     onNavigateToHome: () -> Unit = {},
-    viewModel: SplashViewModel = viewModel()
+    viewModel: SplashViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

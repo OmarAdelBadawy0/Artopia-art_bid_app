@@ -137,7 +137,8 @@ fun SignInContent(
             value = uiState.signInEmail,
             onValueChange = { onIntent(AuthIntent.OnSignInEmailChanged(it)) },
             hint = stringResource(id = R.string.email_or_username_hint),
-            leadingIcon = Icons.Outlined.Mail
+            leadingIcon = Icons.Outlined.Mail,
+            error = uiState.signInEmailError
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -147,6 +148,7 @@ fun SignInContent(
             onValueChange = { onIntent(AuthIntent.OnSignInPasswordChanged(it)) },
             hint = stringResource(id = R.string.password_hint),
             leadingIcon = Icons.Outlined.Lock,
+            error = uiState.signInPasswordError,
             isPassword = true,
             isPasswordVisible = uiState.isSignInPasswordVisible,
             onTogglePasswordVisibility = { onIntent(AuthIntent.OnToggleSignInPasswordVisibility) }

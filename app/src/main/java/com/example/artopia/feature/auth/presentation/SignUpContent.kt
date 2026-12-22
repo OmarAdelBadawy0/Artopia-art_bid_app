@@ -140,7 +140,8 @@ fun SignUpContent(
             value = uiState.signUpFullName,
             onValueChange = { onIntent(AuthIntent.OnSignUpFullNameChanged(it)) },
             hint = stringResource(id = R.string.full_name_hint),
-            leadingIcon = Icons.Outlined.Person
+            leadingIcon = Icons.Outlined.Person,
+            error = uiState.signUpFullNameError
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -149,7 +150,8 @@ fun SignUpContent(
             value = uiState.signUpEmail,
             onValueChange = { onIntent(AuthIntent.OnSignUpEmailChanged(it)) },
             hint = stringResource(id = R.string.email_address_hint),
-            leadingIcon = Icons.Outlined.Mail
+            leadingIcon = Icons.Outlined.Mail,
+            error = uiState.signUpEmailError
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -159,6 +161,7 @@ fun SignUpContent(
             onValueChange = { onIntent(AuthIntent.OnSignUpPasswordChanged(it)) },
             hint = stringResource(id = R.string.password_hint),
             leadingIcon = Icons.Outlined.Lock,
+            error = uiState.signUpPasswordError,
             isPassword = true,
             isPasswordVisible = uiState.isSignUpPasswordVisible,
             onTogglePasswordVisibility = { onIntent(AuthIntent.OnToggleSignUpPasswordVisibility) }
@@ -171,6 +174,7 @@ fun SignUpContent(
             onValueChange = { onIntent(AuthIntent.OnSignUpConfirmPasswordChanged(it)) },
             hint = stringResource(id = R.string.confirm_password_hint),
             leadingIcon = Icons.Outlined.Lock,
+            error = uiState.signUpConfirmPasswordError,
             isPassword = true,
             isPasswordVisible = uiState.isSignUpConfirmPasswordVisible,
             onTogglePasswordVisibility = { onIntent(AuthIntent.OnToggleSignUpConfirmPasswordVisibility) }
@@ -183,7 +187,7 @@ fun SignUpContent(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val checkboxBorder = if (uiState.termsAccepted) customColors.brandGoldDark else Color(0xFFB8A996)
+            val checkboxBorder = if (uiState.termsError != null) Color(0xFFE53935) else if (uiState.termsAccepted) customColors.brandGoldDark else Color(0xFFB8A996)
             val checkboxBg = if (uiState.termsAccepted) customColors.brandGoldDark else Color.Transparent
 
             Box(
@@ -221,6 +225,16 @@ fun SignUpContent(
                     fontWeight = FontWeight.Medium
                 )
             }
+        }
+
+        if (uiState.termsError != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = uiState.termsError,
+                color = Color(0xFFE53935),
+                fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.Start)
+            )
         }
 
         Spacer(modifier = Modifier.height(18.dp))

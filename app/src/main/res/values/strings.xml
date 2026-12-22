@@ -60,7 +60,7 @@
     <!-- Bottom Nav -->
     <string name="nav_explore">Explore</string>
     <string name="nav_live_bids">Live Bids</string>
-    <string name="nav_list">List</string>
+    <string name="nav_list">Lists</string>
     <string name="nav_studio">Studio</string>
     <string name="nav_profile">Profile</string>
 
@@ -91,4 +91,59 @@
     <string name="search_desc">Search</string>
     <string name="default_user_name">Alex Nova</string>
     <string name="you_suffix">(You)</string>
+
+    <!-- Tabs Strings -->
+    <string name="title_live_auction">Live Auction</string>
+    <string name="filter_all">All</string>
+    <string name="filter_ending_soon">Ending Soon</string>
+    <string name="filter_my_bids">My Bids</string>
+    <string name="place_bid_btn">Place Bid</string>
+
+    <string name="title_my_lists">My Lists</string>
+    <string name="subtitle_my_lists">Your curated artworks &amp; purchases</string>
+    <string name="paid_artworks">Paid Artworks</string>
+    <string name="subtitle_paid_artworks">Items you have paid for</string>
+    <string name="paid_status">Paid ✓</string>
+    <string name="bid_active_status">Bid active</string>
+    <string name="wishlist">Wishlist</string>
+    <string name="subtitle_wishlist">Saved items</string>
+    <string name="create_new_list">+ Create New List</string>
+    <string name="add_to_list">Add to List</string>
+    <string name="empty_paid_artworks_title">No Paid Artworks</string>
+    <string name="empty_paid_artworks_sub">Artworks you purchase will appear here.</string>
+    <string name="empty_wishlist_title">Your Wishlist is Empty</string>
+    <string name="empty_wishlist_sub">Explore auctions and tap the heart icon to save items.</string>
+    <string name="empty_creations_title">No Creations Yet</string>
+    <string name="empty_creations_sub">Upload your first artwork to start your studio collection.</string>
+
+    <string name="title_artist_studio">Artist Studio</string>
+    <string name="subtitle_artist_studio">Manage your creations &amp; sales</string>
+    <string name="upload_artwork">Upload Artwork</string>
+    <string name="upload_artwork_subtitle">Create new listing or auction</string>
+    <string name="total_artworks">Total Artworks</string>
+    <string name="total_sales">Total Sales</string>
+    <string name="followers">Followers</string>
+    <string name="artworks_count">12 Items</string>
+    <string name="my_creations">My Creations</string>
+    <string name="status_published">Published</string>
+    <string name="status_sold">Sold</string>
+    <string name="status_in_review">In Review</string>
+    <string name="status_draft">Draft</string>
+
+    <string name="user_name_profile">Omar Adel</string>
+    <string name="user_handle">\@omaradel</string>
+    <string name="user_bio">Art collector, sculptor &amp; painter based in Alexandria. Exploring classical forms &amp; contemporary textures.</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="stat_artworks">Artworks</string>
+    <string name="stat_followers">Followers</string>
+    <string name="stat_bids">Bids</string>
+
+    <string name="menu_my_orders">My Orders</string>
+    <string name="menu_my_orders_sub">Track your purchases</string>
+    <string name="menu_my_bids">My Bids</string>
+    <string name="menu_my_bids_sub">View your bidding history</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_settings_sub">App preferences &amp; account</string>
+    <string name="menu_help">Help &amp; Support</string>
+    <string name="menu_help_sub">Get help or contact us</string>
 </resources>
