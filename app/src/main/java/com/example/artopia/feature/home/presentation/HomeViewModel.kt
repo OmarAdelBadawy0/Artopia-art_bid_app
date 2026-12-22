@@ -2,6 +2,7 @@ package com.example.artopia.feature.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.artopia.feature.home.domain.usecase.GetHomeExploreUseCase
 import com.example.artopia.feature.home.contract.HomeIntent
 import com.example.artopia.feature.home.contract.HomeUiEffect
 import com.example.artopia.feature.home.contract.HomeUiState
@@ -16,13 +17,35 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor() : ViewModel() {
+class HomeViewModel @Inject constructor(
+    private val getHomeExploreUseCase: GetHomeExploreUseCase
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val _effect = Channel<HomeUiEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
+
+    init {
+        loadData()
+    }
+
+    private fun loadData() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            val exploreResult = getHomeExploreUseCase()
+
+            _uiState.update { state ->
+                val exploreData = exploreResult.getOrNull()
+                state.copy(
+                    categories = exploreData?.categories ?: state.categories,
+                    trendingAuctions = exploreData?.trendingAuctions ?: state.trendingAuctions,
+                    isLoading = false
+                )
+            }
+        }
+    }
 
     fun onIntent(intent: HomeIntent) {
         when (intent) {

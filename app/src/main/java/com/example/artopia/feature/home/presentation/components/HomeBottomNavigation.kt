@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Palette
@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.artopia.R
-import com.example.artopia.feature.home.domain.HomeTab
+import com.example.artopia.feature.home.contract.HomeTab
 import com.example.artopia.ui.theme.artopiaColors
 
 @Composable
@@ -75,7 +75,7 @@ fun HomeBottomNavigation(
             NavItem(
                 tab = HomeTab.LIST,
                 selected = selectedTab == HomeTab.LIST,
-                icon = Icons.Outlined.AddBox,
+                icon = Icons.AutoMirrored.Outlined.FormatListBulleted,
                 labelRes = R.string.nav_list,
                 onClick = { onTabSelected(HomeTab.LIST) }
             )

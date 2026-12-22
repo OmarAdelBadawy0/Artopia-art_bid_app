@@ -1,19 +1,26 @@
 package com.example.artopia.feature.home.contract
 
 import androidx.compose.runtime.Immutable
-import com.example.artopia.feature.home.domain.AuctionItem
-import com.example.artopia.feature.home.domain.Category
-import com.example.artopia.feature.home.domain.HomeTab
-import com.example.artopia.feature.home.domain.sampleAuctions
-import com.example.artopia.feature.home.domain.sampleCategories
+import com.example.artopia.data.repository.domainSampleAuctions
+import com.example.artopia.data.repository.domainSampleCategories
+import com.example.artopia.domain.model.AuctionItem
+import com.example.artopia.domain.model.Category
+
+enum class HomeTab {
+    EXPLORE,
+    LIVE_BIDS,
+    LIST,
+    STUDIO,
+    PROFILE
+}
 
 @Immutable
 data class HomeUiState(
     val userName: String = "Alex Nova",
     val unreadNotifications: Int = 1,
-    val categories: List<Category> = sampleCategories,
+    val categories: List<Category> = domainSampleCategories,
     val selectedCategoryId: String? = "1",
-    val trendingAuctions: List<AuctionItem> = sampleAuctions,
+    val trendingAuctions: List<AuctionItem> = domainSampleAuctions,
     val selectedTab: HomeTab = HomeTab.EXPLORE,
     val isLoading: Boolean = false
 )

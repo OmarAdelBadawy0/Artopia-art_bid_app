@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.artopia.R
 import com.example.artopia.core.preferences.AppTheme
-import com.example.artopia.feature.home.domain.AuctionItem
-import com.example.artopia.feature.home.domain.sampleAuctions
+import com.example.artopia.data.repository.domainSampleAuctions
+import com.example.artopia.domain.model.AuctionItem
 import com.example.artopia.ui.theme.ArtopiaTheme
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -207,7 +207,7 @@ private fun HomeAuctionCardLightPreview() {
     ArtopiaTheme(appTheme = AppTheme.LIGHT) {
         Box(modifier = Modifier.padding(16.dp)) {
             HomeAuctionCard(
-                auction = sampleAuctions.first(),
+                auction = domainSampleAuctions.first(),
                 onCardClick = {},
                 onFavoriteToggle = {}
             )
@@ -221,7 +221,7 @@ private fun HomeAuctionCardDarkPreview() {
     ArtopiaTheme(appTheme = AppTheme.DARK) {
         Box(modifier = Modifier.padding(16.dp)) {
             HomeAuctionCard(
-                auction = sampleAuctions.first(),
+                auction = domainSampleAuctions.first(),
                 onCardClick = {},
                 onFavoriteToggle = {}
             )
@@ -235,7 +235,7 @@ private fun HomeAuctionCardNonLivePreview() {
     ArtopiaTheme(appTheme = AppTheme.LIGHT) {
         Box(modifier = Modifier.padding(16.dp)) {
             HomeAuctionCard(
-                auction = sampleAuctions.last { !it.isLive },
+                auction = domainSampleAuctions.last { !it.isLive },
                 onCardClick = {},
                 onFavoriteToggle = {}
             )
