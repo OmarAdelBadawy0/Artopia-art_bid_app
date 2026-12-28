@@ -15,6 +15,8 @@ data class LiveBidsUiState(
 sealed interface LiveBidsIntent {
     data class OnFilterSelected(val filter: LiveBidFilter) : LiveBidsIntent
     data class OnAuctionClick(val auctionId: String) : LiveBidsIntent
+    data class OnToggleFavorite(val auctionId: String) : LiveBidsIntent
+    data object OnReloadClicked : LiveBidsIntent
 }
 
 sealed interface LiveBidsEffect {

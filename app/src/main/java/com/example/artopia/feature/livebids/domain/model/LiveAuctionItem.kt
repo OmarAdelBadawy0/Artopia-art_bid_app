@@ -1,6 +1,5 @@
 package com.example.artopia.feature.livebids.domain.model
 
-import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 
 @Immutable
@@ -11,7 +10,8 @@ data class LiveAuctionItem(
     val currentBid: Double,
     val remainingTime: String,
     val remainingSeconds: Int = 0,
+    val endsAt: String? = null,
     val isLive: Boolean = true,
-    @param:DrawableRes val imageRes: Int,
+    val imageUrl: String? = null,
     val isFavorite: Boolean = false
 )

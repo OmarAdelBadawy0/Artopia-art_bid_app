@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,38 +55,45 @@ fun LiveBidsScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LiveBidsContent(
     uiState: LiveBidsUiState,
     onIntent: (LiveBidsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    PullToRefreshBox(
+        isRefreshing = uiState.isLoading,
+        onRefresh = { onIntent(LiveBidsIntent.OnReloadClicked) },
+        modifier = modifier.fillMaxSize()
     ) {
-        item {
-            LiveBidsHeader(
-                selectedFilter = uiState.selectedFilter,
-                onFilterSelected = { onIntent(LiveBidsIntent.OnFilterSelected(it)) }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item {
+                LiveBidsHeader(
+                    selectedFilter = uiState.selectedFilter,
+                    onFilterSelected = { onIntent(LiveBidsIntent.OnFilterSelected(it)) }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
-        items(
-            items = uiState.auctions,
-            key = { it.id }
-        ) { auction ->
-            LiveAuctionCard(
-                auction = auction,
-                onClick = { onIntent(LiveBidsIntent.OnAuctionClick(auction.id)) }
-            )
-        }
+            items(
+                items = uiState.auctions,
+                key = { it.id }
+            ) { auction ->
+                LiveAuctionCard(
+                    auction = auction,
+                    onClick = { onIntent(LiveBidsIntent.OnAuctionClick(auction.id)) }
+                )
+            }
 
-        item {
-            Spacer(modifier = Modifier.height(80.dp))
+            item {
+                Spacer(modifier = Modifier.height(80.dp))
+            }
         }
     }
 }
