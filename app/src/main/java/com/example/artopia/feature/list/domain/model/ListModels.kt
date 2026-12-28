@@ -1,6 +1,5 @@
 package com.example.artopia.feature.list.domain.model
 
-import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 
 @Immutable
@@ -8,7 +7,7 @@ data class PaidArtwork(
     val id: String,
     val title: String,
     val price: String,
-    @param:DrawableRes val imageRes: Int
+    val imageUrl: String? = null
 )
 
 @Immutable
@@ -17,6 +16,7 @@ data class WishlistItem(
     val title: String,
     val currentBid: Double,
     val isLive: Boolean = true,
-    @param:DrawableRes val imageRes: Int,
+    val endsAt: String? = null,
+    val imageUrl: String? = null,
     val isFavorite: Boolean = true
 )

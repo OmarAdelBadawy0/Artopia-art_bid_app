@@ -14,6 +14,7 @@ data class ListUiState(
 
 sealed interface ListIntent {
     data object OnRetryClicked : ListIntent
+    data object OnReloadClicked : ListIntent
     data class OnAuctionClick(val auctionId: String) : ListIntent
     data class OnToggleFavorite(val itemId: String) : ListIntent
 }

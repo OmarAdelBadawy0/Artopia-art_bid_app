@@ -2,6 +2,9 @@ package com.example.artopia.feature.list.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.artopia.domain.usecase.LoadFavoritesUseCase
+import com.example.artopia.domain.usecase.ObserveFavoriteIdsUseCase
+import com.example.artopia.domain.usecase.ToggleFavoriteUseCase
 import com.example.artopia.feature.list.domain.usecase.GetMyListsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -15,7 +18,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ListViewModel @Inject constructor(
-    private val getMyListsUseCase: GetMyListsUseCase
+    private val getMyListsUseCase: GetMyListsUseCase,
+    private val observeFavoriteIdsUseCase: ObserveFavoriteIdsUseCase,
+    private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
+    private val loadFavoritesUseCase: LoadFavoritesUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ListUiState())
@@ -26,22 +32,32 @@ class ListViewModel @Inject constructor(
 
     init {
         loadData()
+        observeFavorites()
+    }
+
+    private fun observeFavorites() {
+        viewModelScope.launch {
+            loadFavoritesUseCase()
+            observeFavoriteIdsUseCase().collect { favoriteIds ->
+                _uiState.update { state ->
+                    val updatedWishlist = state.wishlist.filter { it.id in favoriteIds }
+                    state.copy(wishlist = updatedWishlist)
+                }
+            }
+        }
     }
 
     fun onIntent(intent: ListIntent) {
         when (intent) {
-            ListIntent.OnRetryClicked -> loadData()
+            ListIntent.OnRetryClicked, ListIntent.OnReloadClicked -> loadData()
             is ListIntent.OnAuctionClick -> sendEffect(ListEffect.NavigateToDetail(intent.auctionId))
             is ListIntent.OnToggleFavorite -> {
-                _uiState.update { state ->
-                    val updatedWishlist = state.wishlist.map { item ->
-                        if (item.id == intent.itemId) {
-                            item.copy(isFavorite = !item.isFavorite)
-                        } else {
-                            item
-                        }
+                viewModelScope.launch {
+                    val result = toggleFavoriteUseCase(intent.itemId)
+                    if (result.isFailure) {
+                        val msg = result.exceptionOrNull()?.message ?: "Failed to update favorite"
+                        sendEffect(ListEffect.ShowToast(msg))
                     }
-                    state.copy(wishlist = updatedWishlist)
                 }
             }
         }
@@ -54,10 +70,12 @@ class ListViewModel @Inject constructor(
                 val result = getMyListsUseCase()
                 if (result.isSuccess) {
                     val data = result.getOrThrow()
+                    val favoriteIds = observeFavoriteIdsUseCase().value
+                    val filteredWishlist = data.wishlist.filter { it.id in favoriteIds }
                     _uiState.update {
                         it.copy(
                             paidArtworks = data.paidArtworks,
-                            wishlist = data.wishlist,
+                            wishlist = filteredWishlist,
                             isLoading = false,
                             errorMessage = null
                         )

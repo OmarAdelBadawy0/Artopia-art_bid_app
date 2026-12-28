@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,36 +54,43 @@ fun ListScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListContent(
     uiState: ListUiState,
     onIntent: (ListIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+    PullToRefreshBox(
+        isRefreshing = uiState.isLoading,
+        onRefresh = { onIntent(ListIntent.OnReloadClicked) },
+        modifier = modifier.fillMaxSize()
     ) {
-        item {
-            ListHeader()
-        }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            item {
+                ListHeader()
+            }
 
-        item {
-            PaidArtworksSection(paidArtworks = uiState.paidArtworks)
-        }
+            item {
+                PaidArtworksSection(paidArtworks = uiState.paidArtworks)
+            }
 
-        item {
-            WishlistSection(
-                wishlist = uiState.wishlist,
-                onAuctionClick = { onIntent(ListIntent.OnAuctionClick(it)) },
-                onFavoriteToggle = { onIntent(ListIntent.OnToggleFavorite(it)) }
-            )
-        }
+            item {
+                WishlistSection(
+                    wishlist = uiState.wishlist,
+                    onAuctionClick = { onIntent(ListIntent.OnAuctionClick(it)) },
+                    onFavoriteToggle = { onIntent(ListIntent.OnToggleFavorite(it)) }
+                )
+            }
 
-        item {
-            Spacer(modifier = Modifier.height(80.dp))
+            item {
+                Spacer(modifier = Modifier.height(80.dp))
+            }
         }
     }
 }
