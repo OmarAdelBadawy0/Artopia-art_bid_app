@@ -1,8 +1,6 @@
 package com.example.artopia.feature.home.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,19 +27,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.artopia.R
 import com.example.artopia.core.preferences.AppTheme
-import com.example.artopia.data.repository.domainSampleAuctions
 import com.example.artopia.domain.model.AuctionItem
 import com.example.artopia.ui.theme.ArtopiaTheme
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.artopia.ui.theme.artopiaClickable
 
 @Composable
 fun HomeAuctionCard(
@@ -56,15 +56,26 @@ fun HomeAuctionCard(
             .fillMaxWidth()
             .height(height.dp)
             .clip(RoundedCornerShape(24.dp))
-            .clickable(onClick = onCardClick)
+            .artopiaClickable(onClick = onCardClick)
     ) {
         // Background Artwork Image
-        Image(
-            painter = painterResource(id = auction.imageRes),
-            contentDescription = auction.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        if (!auction.imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(auction.imageUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = auction.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF28231E))
+            )
+        }
 
         // Gradient overlay for contrast
         Box(
@@ -120,13 +131,13 @@ fun HomeAuctionCard(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // Favorite Button (compact 24.dp circle container with 13.dp icon)
+            // Favorite Button (compact 26.dp circle container with 16.dp icon)
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.4f))
-                    .clickable(onClick = onFavoriteToggle),
+                    .artopiaClickable(onClick = onFavoriteToggle),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -146,11 +157,12 @@ fun HomeAuctionCard(
         ) {
             Text(
                 text = auction.title,
-                fontSize = 20.sp,
+                fontSize = 17.sp,
+                lineHeight = 22.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
 
@@ -201,13 +213,29 @@ fun HomeAuctionCard(
     }
 }
 
+private val previewAuction = AuctionItem(
+    id = "golden-tide",
+    title = "Golden Tide",
+    artist = "Elena Marquez",
+    year = "2025",
+    medium = "Original 1/1 Oil on Linen",
+    currentBid = 700.0,
+    estimatedMin = 800.0,
+    estimatedMax = 1200.0,
+    remainingTime = "50:45",
+    remainingSeconds = 3045,
+    isLive = true,
+    isFavorite = true,
+    categoryId = "paintings"
+)
+
 @Preview(name = "Home Auction Card (Light)")
 @Composable
 private fun HomeAuctionCardLightPreview() {
     ArtopiaTheme(appTheme = AppTheme.LIGHT) {
         Box(modifier = Modifier.padding(16.dp)) {
             HomeAuctionCard(
-                auction = domainSampleAuctions.first(),
+                auction = previewAuction,
                 onCardClick = {},
                 onFavoriteToggle = {}
             )
@@ -221,7 +249,7 @@ private fun HomeAuctionCardDarkPreview() {
     ArtopiaTheme(appTheme = AppTheme.DARK) {
         Box(modifier = Modifier.padding(16.dp)) {
             HomeAuctionCard(
-                auction = domainSampleAuctions.first(),
+                auction = previewAuction,
                 onCardClick = {},
                 onFavoriteToggle = {}
             )
@@ -235,7 +263,7 @@ private fun HomeAuctionCardNonLivePreview() {
     ArtopiaTheme(appTheme = AppTheme.LIGHT) {
         Box(modifier = Modifier.padding(16.dp)) {
             HomeAuctionCard(
-                auction = domainSampleAuctions.last { !it.isLive },
+                auction = previewAuction.copy(isLive = false),
                 onCardClick = {},
                 onFavoriteToggle = {}
             )

@@ -2,6 +2,7 @@ package com.example.artopia.feature.home.presentation
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,27 +14,36 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.artopia.R
 import com.example.artopia.core.preferences.AppTheme
 import com.example.artopia.feature.home.contract.HomeIntent
@@ -44,26 +54,45 @@ import com.example.artopia.feature.home.presentation.components.HomeAuctionCard
 import com.example.artopia.feature.home.presentation.components.HomeBottomNavigation
 import com.example.artopia.feature.home.presentation.components.HomeCategoryItem
 import com.example.artopia.feature.home.presentation.components.HomeTopBar
+import com.example.artopia.feature.list.domain.model.PaidArtwork
 import com.example.artopia.feature.list.domain.model.WishlistItem
 import com.example.artopia.feature.list.presentation.ListContent
+import com.example.artopia.feature.list.presentation.ListScreen
+import com.example.artopia.feature.list.presentation.viewmodel.ListIntent
 import com.example.artopia.feature.list.presentation.viewmodel.ListUiState
+import com.example.artopia.feature.list.presentation.viewmodel.ListViewModel
 import com.example.artopia.feature.livebids.domain.model.LiveAuctionItem
 import com.example.artopia.feature.livebids.presentation.LiveBidsContent
+import com.example.artopia.feature.livebids.presentation.LiveBidsScreen
+import com.example.artopia.feature.livebids.presentation.viewmodel.LiveBidsIntent
 import com.example.artopia.feature.livebids.presentation.viewmodel.LiveBidsUiState
+import com.example.artopia.feature.livebids.presentation.viewmodel.LiveBidsViewModel
+import com.example.artopia.feature.profile.domain.model.UserProfile
 import com.example.artopia.feature.profile.presentation.ProfileContent
+import com.example.artopia.feature.profile.presentation.ProfileScreen
+import com.example.artopia.feature.profile.presentation.viewmodel.ProfileIntent
 import com.example.artopia.feature.profile.presentation.viewmodel.ProfileUiState
+import com.example.artopia.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.example.artopia.feature.studio.presentation.StudioContent
+import com.example.artopia.feature.studio.presentation.StudioScreen
+import com.example.artopia.feature.studio.presentation.viewmodel.StudioIntent
 import com.example.artopia.feature.studio.presentation.viewmodel.StudioUiState
+import com.example.artopia.feature.studio.presentation.viewmodel.StudioViewModel
 import com.example.artopia.ui.theme.ArtopiaTheme
+import com.example.artopia.ui.theme.artopiaColors
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onNavigateToAuctionDetail: (String) -> Unit = {},
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    liveBidsViewModel: LiveBidsViewModel = hiltViewModel(),
+    listViewModel: ListViewModel = hiltViewModel(),
+    studioViewModel: StudioViewModel = hiltViewModel(),
+    profileViewModel: ProfileViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel.effect) {
@@ -79,8 +108,29 @@ fun HomeScreen(
 
     HomeContainer(
         uiState = uiState,
-        onIntent = viewModel::onIntent,
+        onIntent = { intent ->
+            if (intent is HomeIntent.OnTabSelected) {
+                if (intent.tab == uiState.selectedTab) {
+                    // TAB RESELECTED! Trigger reload on the active feature screen
+                    when (intent.tab) {
+                        HomeTab.EXPLORE -> viewModel.onIntent(HomeIntent.OnReloadClicked)
+                        HomeTab.LIVE_BIDS -> liveBidsViewModel.onIntent(LiveBidsIntent.OnReloadClicked)
+                        HomeTab.LIST -> listViewModel.onIntent(ListIntent.OnReloadClicked)
+                        HomeTab.STUDIO -> studioViewModel.onIntent(StudioIntent.OnReloadClicked)
+                        HomeTab.PROFILE -> profileViewModel.onIntent(ProfileIntent.OnReloadClicked)
+                    }
+                } else {
+                    viewModel.onIntent(intent)
+                }
+            } else {
+                viewModel.onIntent(intent)
+            }
+        },
         onNavigateToAuctionDetail = onNavigateToAuctionDetail,
+        liveBidsViewModel = liveBidsViewModel,
+        listViewModel = listViewModel,
+        studioViewModel = studioViewModel,
+        profileViewModel = profileViewModel,
         modifier = modifier
     )
 }
@@ -90,6 +140,10 @@ fun HomeContainer(
     uiState: HomeUiState,
     onIntent: (HomeIntent) -> Unit,
     onNavigateToAuctionDetail: (String) -> Unit = {},
+    liveBidsViewModel: LiveBidsViewModel? = null,
+    listViewModel: ListViewModel? = null,
+    studioViewModel: StudioViewModel? = null,
+    profileViewModel: ProfileViewModel? = null,
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -104,7 +158,7 @@ fun HomeContainer(
                 .fillMaxSize()
                 .statusBarsPadding()
         ) {
-            // Main Body Content depending on Selected Tab
+            // Main Feature Screen Destination depending on Selected Tab
             Box(
                 modifier = Modifier.weight(1f)
             ) {
@@ -116,65 +170,47 @@ fun HomeContainer(
                         )
                     }
                     HomeTab.LIVE_BIDS -> {
-                        LiveBidsContent(
-                            uiState = LiveBidsUiState(
-                                auctions = uiState.trendingAuctions.filter { it.isLive }.map {
-                                    LiveAuctionItem(
-                                        id = it.id,
-                                        title = it.title,
-                                        artist = it.artist,
-                                        currentBid = it.currentBid,
-                                        remainingTime = it.remainingTime,
-                                        isLive = it.isLive,
-                                        imageRes = it.imageRes,
-                                        isFavorite = it.isFavorite
-                                    )
-                                }
-                            ),
-                            onIntent = { intent ->
-                                if (intent is com.example.artopia.feature.livebids.presentation.viewmodel.LiveBidsIntent.OnAuctionClick) {
-                                    onNavigateToAuctionDetail(intent.auctionId)
-                                }
-                            }
-                        )
+                        if (liveBidsViewModel != null) {
+                            LiveBidsScreen(
+                                onNavigateToAuctionDetail = onNavigateToAuctionDetail,
+                                viewModel = liveBidsViewModel
+                            )
+                        } else {
+                            LiveBidsScreen(
+                                onNavigateToAuctionDetail = onNavigateToAuctionDetail
+                            )
+                        }
                     }
                     HomeTab.LIST -> {
-                        ListContent(
-                            uiState = ListUiState(
-                                wishlist = uiState.trendingAuctions.map {
-                                    WishlistItem(
-                                        id = it.id,
-                                        title = it.title,
-                                        currentBid = it.currentBid,
-                                        isLive = it.isLive,
-                                        imageRes = it.imageRes,
-                                        isFavorite = true
-                                    )
-                                }
-                            ),
-                            onIntent = { intent ->
-                                if (intent is com.example.artopia.feature.list.presentation.viewmodel.ListIntent.OnAuctionClick) {
-                                    onNavigateToAuctionDetail(intent.auctionId)
-                                }
-                            }
-                        )
+                        if (listViewModel != null) {
+                            ListScreen(
+                                onNavigateToAuctionDetail = onNavigateToAuctionDetail,
+                                viewModel = listViewModel
+                            )
+                        } else {
+                            ListScreen(
+                                onNavigateToAuctionDetail = onNavigateToAuctionDetail
+                            )
+                        }
                     }
                     HomeTab.STUDIO -> {
-                        StudioContent(
-                            uiState = StudioUiState(),
-                            onIntent = {}
-                        )
+                        if (studioViewModel != null) {
+                            StudioScreen(viewModel = studioViewModel)
+                        } else {
+                            StudioScreen()
+                        }
                     }
                     HomeTab.PROFILE -> {
-                        ProfileContent(
-                            uiState = ProfileUiState(),
-                            onIntent = {}
-                        )
+                        if (profileViewModel != null) {
+                            ProfileScreen(viewModel = profileViewModel)
+                        } else {
+                            ProfileScreen()
+                        }
                     }
                 }
             }
 
-            // Floating Bottom Navigation (Visible across all tabs)
+            // Floating Bottom Navigation Bar (Visible across all feature tabs)
             HomeBottomNavigation(
                 selectedTab = uiState.selectedTab,
                 onTabSelected = { onIntent(HomeIntent.OnTabSelected(it)) },
@@ -184,152 +220,199 @@ fun HomeContainer(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ExploreTabContent(
     uiState: HomeUiState,
     onIntent: (HomeIntent) -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val customColors = MaterialTheme.artopiaColors
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 80.dp)
+    PullToRefreshBox(
+        isRefreshing = uiState.isLoading,
+        onRefresh = { onIntent(HomeIntent.OnReloadClicked) },
+        modifier = Modifier.fillMaxSize()
     ) {
-        // Top User & Action Bar
-        HomeTopBar(
-            userName = uiState.userName,
-            unreadNotifications = uiState.unreadNotifications,
-            onIntent = onIntent
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Hero Headline "Find your next masterpiece"
-        Text(
-            text = stringResource(id = R.string.find_your_next_masterpiece),
-            fontSize = 36.sp,
-            lineHeight = 44.sp,
-            fontFamily = FontFamily.Serif,
-            fontWeight = FontWeight.Bold,
-            color = colorScheme.onBackground,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Categories Header
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 80.dp)
         ) {
+            // Top User & Action Bar
+            HomeTopBar(
+                userName = uiState.userName,
+                userAvatarUrl = uiState.userAvatarUrl,
+                unreadNotifications = uiState.unreadNotifications,
+                onIntent = onIntent
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Hero Headline "Find your next masterpiece"
             Text(
-                text = stringResource(id = R.string.categories),
-                fontSize = 22.sp,
+                text = stringResource(id = R.string.find_your_next_masterpiece),
+                fontSize = 36.sp,
+                lineHeight = 44.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
-                color = colorScheme.onBackground
+                color = colorScheme.onBackground,
+                modifier = Modifier.padding(horizontal = 24.dp)
             )
 
-            Text(
-                text = stringResource(id = R.string.see_all),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable { onIntent(HomeIntent.OnSeeAllCategoriesClicked) }
-            )
-        }
+            Spacer(modifier = Modifier.height(28.dp))
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Horizontal Categories List
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(horizontal = 24.dp)
-        ) {
-            items(uiState.categories) { category ->
-                HomeCategoryItem(
-                    category = category,
-                    isSelected = category.id == uiState.selectedCategoryId,
-                    onClick = { onIntent(HomeIntent.OnCategorySelected(category.id)) }
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Trending Auctions Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(id = R.string.trending_auctions),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = colorScheme.onBackground
-            )
-
-            Text(
-                text = stringResource(id = R.string.see_all_simple),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable { onIntent(HomeIntent.OnSeeAllAuctionsClicked) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Staggered Grid of Auctions
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Left Column (Bold Gaze)
-            val leftAuction = uiState.trendingAuctions.getOrNull(1) ?: uiState.trendingAuctions.firstOrNull()
-            if (leftAuction != null) {
-                HomeAuctionCard(
-                    auction = leftAuction,
-                    onCardClick = { onIntent(HomeIntent.OnAuctionClicked(leftAuction.id)) },
-                    onFavoriteToggle = { onIntent(HomeIntent.OnToggleFavorite(leftAuction.id)) },
-                    height = 360.0,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            // Right Column (Dreamscape Harmony & Mona Grace)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+            // Categories Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                val rightAuction1 = uiState.trendingAuctions.getOrNull(2)
-                if (rightAuction1 != null) {
-                    HomeAuctionCard(
-                        auction = rightAuction1,
-                        onCardClick = { onIntent(HomeIntent.OnAuctionClicked(rightAuction1.id)) },
-                        onFavoriteToggle = { onIntent(HomeIntent.OnToggleFavorite(rightAuction1.id)) },
-                        height = 180.0
+                Text(
+                    text = stringResource(id = R.string.categories),
+                    fontSize = 22.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onBackground
+                )
+
+                Text(
+                    text = stringResource(id = R.string.see_all),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable { onIntent(HomeIntent.OnSeeAllCategoriesClicked) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Horizontal Categories List
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(horizontal = 24.dp)
+            ) {
+                items(
+                    items = uiState.categories,
+                    key = { it.id }
+                ) { category ->
+                    HomeCategoryItem(
+                        category = category,
+                        isSelected = category.id.equals(uiState.selectedCategoryId, ignoreCase = true),
+                        onClick = { onIntent(HomeIntent.OnCategorySelected(category.id)) }
                     )
                 }
+            }
 
-                val rightAuction2 = uiState.trendingAuctions.getOrNull(3) ?: uiState.trendingAuctions.firstOrNull()
-                if (rightAuction2 != null) {
-                    HomeAuctionCard(
-                        auction = rightAuction2,
-                        onCardClick = { onIntent(HomeIntent.OnAuctionClicked(rightAuction2.id)) },
-                        onFavoriteToggle = { onIntent(HomeIntent.OnToggleFavorite(rightAuction2.id)) },
-                        height = 164.0
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Trending Auctions Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(id = R.string.trending_auctions),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onBackground
+                )
+
+                Text(
+                    text = stringResource(id = R.string.see_all_simple),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable { onIntent(HomeIntent.OnSeeAllAuctionsClicked) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Derived Filtered Auctions List
+            val displayedAuctions = uiState.filteredAuctions
+
+            if (displayedAuctions.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                        .border(1.dp, colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Palette,
+                        contentDescription = null,
+                        tint = customColors.brandGoldDark,
+                        modifier = Modifier.size(36.dp)
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "No auctions in this category",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Try selecting another category or check back later.",
+                        fontSize = 12.sp,
+                        color = colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            } else {
+                // Dynamic Staggered Grid of Auctions
+                val evenItems = displayedAuctions.filterIndexed { index, _ -> index % 2 == 0 }
+                val oddItems = displayedAuctions.filterIndexed { index, _ -> index % 2 == 1 }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Left Column
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        evenItems.forEachIndexed { index, auction ->
+                            val cardHeight = if (index == 0) 360.0 else 180.0
+                            HomeAuctionCard(
+                                auction = auction,
+                                onCardClick = { onIntent(HomeIntent.OnAuctionClicked(auction.id)) },
+                                onFavoriteToggle = { onIntent(HomeIntent.OnToggleFavorite(auction.id)) },
+                                height = cardHeight
+                            )
+                        }
+                    }
+
+                    // Right Column
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        oddItems.forEachIndexed { index, auction ->
+                            val cardHeight = if (index == 0) 180.0 else 164.0
+                            HomeAuctionCard(
+                                auction = auction,
+                                onCardClick = { onIntent(HomeIntent.OnAuctionClicked(auction.id)) },
+                                onFavoriteToggle = { onIntent(HomeIntent.OnToggleFavorite(auction.id)) },
+                                height = cardHeight
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -351,10 +434,30 @@ private fun HomeScreenExploreDarkPreview() {
 @Composable
 private fun HomeScreenLiveBidsDarkPreview() {
     ArtopiaTheme(appTheme = AppTheme.DARK) {
-        HomeContainer(
-            uiState = HomeUiState(selectedTab = HomeTab.LIVE_BIDS),
-            onIntent = {}
-        )
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            LiveBidsContent(
+                uiState = LiveBidsUiState(
+                    auctions = listOf(
+                        LiveAuctionItem(
+                            id = "1",
+                            title = "Bold Gaze",
+                            artist = "Elena Rostova",
+                            currentBid = 2850.0,
+                            remainingTime = "00:12:45",
+                            remainingSeconds = 765,
+                            isLive = true,
+                            isFavorite = true
+                        )
+                    )
+                ),
+                onIntent = {}
+            )
+            HomeBottomNavigation(
+                selectedTab = HomeTab.LIVE_BIDS,
+                onTabSelected = {},
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+            )
+        }
     }
 }
 
@@ -362,10 +465,24 @@ private fun HomeScreenLiveBidsDarkPreview() {
 @Composable
 private fun HomeScreenListDarkPreview() {
     ArtopiaTheme(appTheme = AppTheme.DARK) {
-        HomeContainer(
-            uiState = HomeUiState(selectedTab = HomeTab.LIST),
-            onIntent = {}
-        )
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            ListContent(
+                uiState = ListUiState(
+                    paidArtworks = listOf(
+                        PaidArtwork("1", "Golden Tide", "$1,850")
+                    ),
+                    wishlist = listOf(
+                        WishlistItem("1", "Bold Gaze", 2850.0, isLive = true, isFavorite = true)
+                    )
+                ),
+                onIntent = {}
+            )
+            HomeBottomNavigation(
+                selectedTab = HomeTab.LIST,
+                onTabSelected = {},
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+            )
+        }
     }
 }
 
@@ -373,10 +490,17 @@ private fun HomeScreenListDarkPreview() {
 @Composable
 private fun HomeScreenStudioDarkPreview() {
     ArtopiaTheme(appTheme = AppTheme.DARK) {
-        HomeContainer(
-            uiState = HomeUiState(selectedTab = HomeTab.STUDIO),
-            onIntent = {}
-        )
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            StudioContent(
+                uiState = StudioUiState(),
+                onIntent = {}
+            )
+            HomeBottomNavigation(
+                selectedTab = HomeTab.STUDIO,
+                onTabSelected = {},
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+            )
+        }
     }
 }
 
@@ -384,9 +508,18 @@ private fun HomeScreenStudioDarkPreview() {
 @Composable
 private fun HomeScreenProfileDarkPreview() {
     ArtopiaTheme(appTheme = AppTheme.DARK) {
-        HomeContainer(
-            uiState = HomeUiState(selectedTab = HomeTab.PROFILE),
-            onIntent = {}
-        )
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            ProfileContent(
+                uiState = ProfileUiState(
+                    profile = UserProfile("1", "Omar Adel", "@omaradel", "Art collector based in Alexandria.")
+                ),
+                onIntent = {}
+            )
+            HomeBottomNavigation(
+                selectedTab = HomeTab.PROFILE,
+                onTabSelected = {},
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+            )
+        }
     }
 }

@@ -1,12 +1,14 @@
 package com.example.artopia.feature.home.presentation.components
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -23,11 +25,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.example.artopia.R
 import com.example.artopia.feature.home.contract.HomeIntent
 import com.example.artopia.ui.theme.artopiaColors
 
@@ -36,9 +43,11 @@ fun HomeTopBar(
     userName: String,
     unreadNotifications: Int,
     onIntent: (HomeIntent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    userAvatarUrl: String? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val customColors = MaterialTheme.artopiaColors
 
     Row(
         modifier = modifier
@@ -51,15 +60,37 @@ fun HomeTopBar(
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Avatar Circle
+            // Profile Picture
             Box(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFEFE6D5)),
+                    .border(2.dp, customColors.brandGold, CircleShape)
+                    .padding(2.dp),
                 contentAlignment = Alignment.Center
             ) {
-                AvatarCanvasGraphic(modifier = Modifier.size(42.dp))
+                if (!userAvatarUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(userAvatarUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Profile Picture",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = R.drawable.onboarding_art_2_sculpture),
+                        contentDescription = "Profile Picture",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -122,31 +153,5 @@ fun HomeTopBar(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun AvatarCanvasGraphic(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-
-        // Background head silhouette
-        drawCircle(
-            color = Color(0xFF382F24),
-            radius = w * 0.38f,
-            center = Offset(w * 0.5f, h * 0.45f)
-        )
-        // Ear/cap accent
-        drawCircle(
-            color = Color(0xFF4285F4),
-            radius = w * 0.18f,
-            center = Offset(w * 0.28f, h * 0.38f)
-        )
-        drawCircle(
-            color = Color(0xFFEBC15E),
-            radius = w * 0.22f,
-            center = Offset(w * 0.72f, h * 0.52f)
-        )
     }
 }

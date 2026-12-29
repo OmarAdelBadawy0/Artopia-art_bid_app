@@ -1,8 +1,6 @@
 package com.example.artopia.feature.home.contract
 
 import androidx.compose.runtime.Immutable
-import com.example.artopia.data.repository.domainSampleAuctions
-import com.example.artopia.data.repository.domainSampleCategories
 import com.example.artopia.domain.model.AuctionItem
 import com.example.artopia.domain.model.Category
 
@@ -17,13 +15,23 @@ enum class HomeTab {
 @Immutable
 data class HomeUiState(
     val userName: String = "Alex Nova",
+    val userAvatarUrl: String? = null,
     val unreadNotifications: Int = 1,
-    val categories: List<Category> = domainSampleCategories,
-    val selectedCategoryId: String? = "1",
-    val trendingAuctions: List<AuctionItem> = domainSampleAuctions,
+    val categories: List<Category> = emptyList(),
+    val selectedCategoryId: String? = null,
+    val trendingAuctions: List<AuctionItem> = emptyList(),
     val selectedTab: HomeTab = HomeTab.EXPLORE,
     val isLoading: Boolean = false
-)
+) {
+    val filteredAuctions: List<AuctionItem>
+        get() = if (selectedCategoryId.isNullOrBlank()) {
+            trendingAuctions
+        } else {
+            trendingAuctions.filter { auction ->
+                auction.categoryId.equals(selectedCategoryId, ignoreCase = true)
+            }
+        }
+}
 
 sealed interface HomeIntent {
     data class OnCategorySelected(val categoryId: String) : HomeIntent
@@ -34,6 +42,7 @@ sealed interface HomeIntent {
     data object OnSearchClicked : HomeIntent
     data object OnSeeAllCategoriesClicked : HomeIntent
     data object OnSeeAllAuctionsClicked : HomeIntent
+    data object OnReloadClicked : HomeIntent
 }
 
 sealed interface HomeUiEffect {

@@ -2,10 +2,14 @@ package com.example.artopia.feature.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.artopia.feature.home.domain.usecase.GetHomeExploreUseCase
+import com.example.artopia.domain.usecase.LoadFavoritesUseCase
+import com.example.artopia.domain.usecase.ObserveFavoriteIdsUseCase
+import com.example.artopia.domain.usecase.ToggleFavoriteUseCase
 import com.example.artopia.feature.home.contract.HomeIntent
 import com.example.artopia.feature.home.contract.HomeUiEffect
 import com.example.artopia.feature.home.contract.HomeUiState
+import com.example.artopia.feature.home.domain.usecase.GetHomeExploreUseCase
+import com.example.artopia.feature.profile.domain.usecase.GetUserProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +22,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getHomeExploreUseCase: GetHomeExploreUseCase
+    private val getHomeExploreUseCase: GetHomeExploreUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val observeFavoriteIdsUseCase: ObserveFavoriteIdsUseCase,
+    private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
+    private val loadFavoritesUseCase: LoadFavoritesUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -29,18 +37,43 @@ class HomeViewModel @Inject constructor(
 
     init {
         loadData()
+        observeFavorites()
+    }
+
+    private fun observeFavorites() {
+        viewModelScope.launch {
+            loadFavoritesUseCase()
+            observeFavoriteIdsUseCase().collect { favoriteIds ->
+                _uiState.update { state ->
+                    val updatedTrending = state.trendingAuctions.map { item ->
+                        item.copy(isFavorite = item.id in favoriteIds)
+                    }
+                    state.copy(trendingAuctions = updatedTrending)
+                }
+            }
+        }
     }
 
     private fun loadData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             val exploreResult = getHomeExploreUseCase()
+            val profileResult = getUserProfileUseCase()
 
             _uiState.update { state ->
                 val exploreData = exploreResult.getOrNull()
+                val profile = profileResult.getOrNull()
+                val favoriteIds = observeFavoriteIdsUseCase().value
+
+                val auctionsWithFavorites = exploreData?.trendingAuctions?.map { item ->
+                    item.copy(isFavorite = item.id in favoriteIds)
+                } ?: state.trendingAuctions
+
                 state.copy(
                     categories = exploreData?.categories ?: state.categories,
-                    trendingAuctions = exploreData?.trendingAuctions ?: state.trendingAuctions,
+                    trendingAuctions = auctionsWithFavorites,
+                    userName = profile?.name ?: state.userName,
+                    userAvatarUrl = profile?.avatarUrl ?: state.userAvatarUrl,
                     isLoading = false
                 )
             }
@@ -50,21 +83,21 @@ class HomeViewModel @Inject constructor(
     fun onIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.OnCategorySelected -> {
-                _uiState.update { it.copy(selectedCategoryId = intent.categoryId) }
+                _uiState.update { state ->
+                    val newCategory = if (state.selectedCategoryId == intent.categoryId) null else intent.categoryId
+                    state.copy(selectedCategoryId = newCategory)
+                }
             }
             is HomeIntent.OnAuctionClicked -> {
                 sendEffect(HomeUiEffect.NavigateToAuctionDetail(intent.auctionId))
             }
             is HomeIntent.OnToggleFavorite -> {
-                _uiState.update { state ->
-                    val updatedAuctions = state.trendingAuctions.map { item ->
-                        if (item.id == intent.auctionId) {
-                            item.copy(isFavorite = !item.isFavorite)
-                        } else {
-                            item
-                        }
+                viewModelScope.launch {
+                    val result = toggleFavoriteUseCase(intent.auctionId)
+                    if (result.isFailure) {
+                        val msg = result.exceptionOrNull()?.message ?: "Failed to update favorite"
+                        sendEffect(HomeUiEffect.ShowToast(msg))
                     }
-                    state.copy(trendingAuctions = updatedAuctions)
                 }
             }
             is HomeIntent.OnTabSelected -> {
@@ -74,6 +107,7 @@ class HomeViewModel @Inject constructor(
             HomeIntent.OnSearchClicked -> sendEffect(HomeUiEffect.ShowToast("Search"))
             HomeIntent.OnSeeAllCategoriesClicked -> sendEffect(HomeUiEffect.ShowToast("See All Categories"))
             HomeIntent.OnSeeAllAuctionsClicked -> sendEffect(HomeUiEffect.ShowToast("See All Auctions"))
+            HomeIntent.OnReloadClicked -> loadData()
         }
     }
 

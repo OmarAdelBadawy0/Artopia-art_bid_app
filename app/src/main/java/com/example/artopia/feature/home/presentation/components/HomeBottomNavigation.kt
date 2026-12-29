@@ -1,7 +1,6 @@
 package com.example.artopia.feature.home.presentation.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.artopia.R
 import com.example.artopia.feature.home.contract.HomeTab
+import com.example.artopia.ui.theme.artopiaClickable
 import com.example.artopia.ui.theme.artopiaColors
 
 @Composable
@@ -116,7 +116,7 @@ private fun NavItem(
         verticalArrangement = Arrangement.Center,
         modifier = Modifier
             .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .artopiaClickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Box(
