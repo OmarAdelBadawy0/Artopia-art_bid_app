@@ -1,6 +1,7 @@
 package com.example.artopia.feature.auth.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -170,6 +171,27 @@ fun SignInContent(
                     .clickable { onIntent(AuthIntent.OnForgotPasswordClicked) }
                     .padding(vertical = 4.dp)
             )
+        }
+
+        if (uiState.errorMessage != null) {
+            Spacer(modifier = Modifier.height(14.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFFE53935).copy(alpha = 0.12f))
+                    .border(1.dp, Color(0xFFE53935).copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = uiState.errorMessage,
+                    color = Color(0xFFE53935),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))

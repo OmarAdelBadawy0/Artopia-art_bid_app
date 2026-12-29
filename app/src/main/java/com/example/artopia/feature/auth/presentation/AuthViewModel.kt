@@ -55,41 +55,41 @@ class AuthViewModel @Inject constructor(
             is AuthIntent.OnSignInEmailChanged -> {
                 val email = intent.email
                 val error = validateEmailUseCase(email)
-                _uiState.update { it.copy(signInEmail = email, signInEmailError = error) }
+                _uiState.update { it.copy(signInEmail = email, signInEmailError = error, errorMessage = null) }
             }
             is AuthIntent.OnSignInPasswordChanged -> {
                 val password = intent.password
                 val error = validatePasswordUseCase(password)
-                _uiState.update { it.copy(signInPassword = password, signInPasswordError = error) }
+                _uiState.update { it.copy(signInPassword = password, signInPasswordError = error, errorMessage = null) }
             }
             AuthIntent.OnToggleSignInPasswordVisibility -> _uiState.update { it.copy(isSignInPasswordVisible = !it.isSignInPasswordVisible) }
             is AuthIntent.OnSignUpFullNameChanged -> {
                 val name = intent.name
                 val error = validateFullNameUseCase(name)
-                _uiState.update { it.copy(signUpFullName = name, signUpFullNameError = error) }
+                _uiState.update { it.copy(signUpFullName = name, signUpFullNameError = error, errorMessage = null) }
             }
             is AuthIntent.OnSignUpEmailChanged -> {
                 val email = intent.email
                 val error = validateEmailUseCase(email)
-                _uiState.update { it.copy(signUpEmail = email, signUpEmailError = error) }
+                _uiState.update { it.copy(signUpEmail = email, signUpEmailError = error, errorMessage = null) }
             }
             is AuthIntent.OnSignUpPasswordChanged -> {
                 val password = intent.password
                 val error = validatePasswordUseCase(password)
                 val confirmError = if (_uiState.value.signUpConfirmPassword.isNotBlank() && _uiState.value.signUpConfirmPassword != password) "Passwords do not match" else null
-                _uiState.update { it.copy(signUpPassword = password, signUpPasswordError = error, signUpConfirmPasswordError = confirmError) }
+                _uiState.update { it.copy(signUpPassword = password, signUpPasswordError = error, signUpConfirmPasswordError = confirmError, errorMessage = null) }
             }
             AuthIntent.OnToggleSignUpPasswordVisibility -> _uiState.update { it.copy(isSignUpPasswordVisible = !it.isSignUpPasswordVisible) }
             is AuthIntent.OnSignUpConfirmPasswordChanged -> {
                 val confirmPassword = intent.password
                 val error = if (confirmPassword != _uiState.value.signUpPassword) "Passwords do not match" else null
-                _uiState.update { it.copy(signUpConfirmPassword = confirmPassword, signUpConfirmPasswordError = error) }
+                _uiState.update { it.copy(signUpConfirmPassword = confirmPassword, signUpConfirmPasswordError = error, errorMessage = null) }
             }
             AuthIntent.OnToggleSignUpConfirmPasswordVisibility -> _uiState.update { it.copy(isSignUpConfirmPasswordVisible = !it.isSignUpConfirmPasswordVisible) }
             is AuthIntent.OnTermsAcceptedChanged -> {
                 val accepted = intent.accepted
                 val error = if (!accepted) "You must agree to Terms & Privacy Policy" else null
-                _uiState.update { it.copy(termsAccepted = accepted, termsError = error) }
+                _uiState.update { it.copy(termsAccepted = accepted, termsError = error, errorMessage = null) }
             }
             AuthIntent.OnSignInSubmit -> handleSignInSubmit()
             AuthIntent.OnSignUpSubmit -> handleSignUpSubmit()
@@ -122,14 +122,12 @@ class AuthViewModel @Inject constructor(
                 if (result.isSuccess) {
                     _effect.send(AuthUiEffect.NavigateToHome)
                 } else {
-                    val msg = result.exceptionOrNull()?.message ?: "Authentication failed"
+                    val msg = result.exceptionOrNull()?.message ?: "Invalid email or password"
                     _uiState.update { it.copy(errorMessage = msg) }
-                    sendEffect(AuthUiEffect.ShowToast(msg))
                 }
             } catch (e: Exception) {
-                val msg = e.message ?: "An unexpected error occurred"
+                val msg = e.message ?: "An unexpected authentication error occurred"
                 _uiState.update { it.copy(errorMessage = msg) }
-                sendEffect(AuthUiEffect.ShowToast(msg))
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -167,12 +165,10 @@ class AuthViewModel @Inject constructor(
                 } else {
                     val msg = result.exceptionOrNull()?.message ?: "Sign up failed"
                     _uiState.update { it.copy(errorMessage = msg) }
-                    sendEffect(AuthUiEffect.ShowToast(msg))
                 }
             } catch (e: Exception) {
-                val msg = e.message ?: "An unexpected error occurred"
+                val msg = e.message ?: "An unexpected registration error occurred"
                 _uiState.update { it.copy(errorMessage = msg) }
-                sendEffect(AuthUiEffect.ShowToast(msg))
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
