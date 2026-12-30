@@ -21,14 +21,15 @@ fun OrderDto.toPaidArtwork(fallbackIndex: Int = 0): PaidArtwork {
 fun AuctionDto.toWishlistItem(isFavorite: Boolean = true): WishlistItem {
     val calculatedSeconds = computeRemainingSeconds(endsAt).toInt()
     val effectiveIsLive = isLive && calculatedSeconds > 0
+    val resolvedTitle = creation?.title ?: title ?: ""
 
     return WishlistItem(
         id = id,
-        title = title,
+        title = resolvedTitle,
         currentBid = currentBid,
         isLive = effectiveIsLive,
         endsAt = endsAt,
-        imageUrl = imageUrl,
+        imageUrl = creation?.imageUrl ?: imageUrl,
         isFavorite = isFavorite
     )
 }

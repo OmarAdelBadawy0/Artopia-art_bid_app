@@ -33,10 +33,17 @@ import kotlinx.coroutines.flow.collectLatest
 fun ListScreen(
     onNavigateToAuctionDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
+    isTabReselected: Boolean = false,
     viewModel: ListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(isTabReselected) {
+        if (isTabReselected) {
+            viewModel.onIntent(ListIntent.OnReloadClicked)
+        }
+    }
 
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->

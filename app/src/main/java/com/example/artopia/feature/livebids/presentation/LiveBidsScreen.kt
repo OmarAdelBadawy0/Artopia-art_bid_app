@@ -34,10 +34,17 @@ import kotlinx.coroutines.flow.collectLatest
 fun LiveBidsScreen(
     onNavigateToAuctionDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
+    isTabReselected: Boolean = false,
     viewModel: LiveBidsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(isTabReselected) {
+        if (isTabReselected) {
+            viewModel.onIntent(LiveBidsIntent.OnReloadClicked)
+        }
+    }
 
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
