@@ -2,7 +2,9 @@ package com.example.artopia.feature.studio.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.artopia.feature.studio.domain.usecase.CreateAuctionFromCreationUseCase
 import com.example.artopia.feature.studio.domain.usecase.GetStudioDataUseCase
+import com.example.artopia.feature.studio.domain.usecase.StudioFormValidator
 import com.example.artopia.feature.studio.domain.usecase.UploadCreationUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -12,13 +14,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
 class StudioViewModel @Inject constructor(
     private val getStudioDataUseCase: GetStudioDataUseCase,
-    private val uploadCreationUseCase: UploadCreationUseCase
+    private val uploadCreationUseCase: UploadCreationUseCase,
+    private val createAuctionFromCreationUseCase: CreateAuctionFromCreationUseCase,
+    private val studioFormValidator: StudioFormValidator
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StudioUiState())
@@ -59,6 +64,30 @@ class StudioViewModel @Inject constructor(
                 _uiState.update { it.copy(uploadImageUrl = intent.url, uploadImageBytes = intent.bytes) }
             }
             StudioIntent.OnSubmitUploadCreation -> handleSubmitUploadCreation()
+            is StudioIntent.OnOpenCreateAuctionSheet -> {
+                _uiState.update {
+                    it.copy(
+                        isCreateAuctionSheetVisible = true,
+                        selectedCreationForAuction = intent.creation,
+                        auctionStartingPrice = intent.creation.price.replace("[^0-9.]".toRegex(), ""),
+                        auctionMinEst = "",
+                        auctionMaxEst = ""
+                    )
+                }
+            }
+            StudioIntent.OnDismissCreateAuctionSheet -> {
+                _uiState.update { it.copy(isCreateAuctionSheetVisible = false) }
+            }
+            is StudioIntent.OnAuctionStartingPriceChanged -> {
+                _uiState.update { it.copy(auctionStartingPrice = intent.price) }
+            }
+            is StudioIntent.OnAuctionMinEstChanged -> {
+                _uiState.update { it.copy(auctionMinEst = intent.price) }
+            }
+            is StudioIntent.OnAuctionMaxEstChanged -> {
+                _uiState.update { it.copy(auctionMaxEst = intent.price) }
+            }
+            StudioIntent.OnSubmitCreateAuction -> handleSubmitCreateAuction()
             StudioIntent.OnSeeAllClicked -> sendEffect(StudioEffect.ShowToast("See All Creations"))
             StudioIntent.OnRetryClicked, StudioIntent.OnReloadClicked -> loadData()
             is StudioIntent.OnCreationClicked -> sendEffect(StudioEffect.NavigateToDetail(intent.creationId))
@@ -101,28 +130,13 @@ class StudioViewModel @Inject constructor(
 
     private fun handleSubmitUploadCreation() {
         val state = _uiState.value
-        val title = state.uploadTitle.trim()
-        val priceDouble = state.uploadPrice.toDoubleOrNull()
+        val validation = studioFormValidator(state.uploadTitle, state.uploadPrice)
 
-        var hasError = false
-        var titleError: String? = null
-        var priceError: String? = null
-
-        if (title.isBlank()) {
-            titleError = "Title is required"
-            hasError = true
-        }
-
-        if (priceDouble == null || priceDouble <= 0) {
-            priceError = "Enter a valid positive price"
-            hasError = true
-        }
-
-        if (hasError) {
+        if (!validation.isValid) {
             _uiState.update {
                 it.copy(
-                    uploadTitleError = titleError,
-                    uploadPriceError = priceError
+                    uploadTitleError = validation.titleError,
+                    uploadPriceError = validation.priceError
                 )
             }
             return
@@ -132,8 +146,8 @@ class StudioViewModel @Inject constructor(
             _uiState.update { it.copy(isUploading = true) }
             try {
                 val result = uploadCreationUseCase(
-                    title = title,
-                    price = priceDouble!!,
+                    title = state.uploadTitle.trim(),
+                    price = validation.parsedPrice!!,
                     imageBytes = state.uploadImageBytes,
                     imageUrl = state.uploadImageUrl
                 )
@@ -151,6 +165,42 @@ class StudioViewModel @Inject constructor(
                 sendEffect(StudioEffect.ShowToast(msg))
             } finally {
                 _uiState.update { it.copy(isUploading = false) }
+            }
+        }
+    }
+
+    private fun handleSubmitCreateAuction() {
+        val state = _uiState.value
+        val creation = state.selectedCreationForAuction ?: return
+        val startingPrice = state.auctionStartingPrice.toDoubleOrNull() ?: 100.0
+        val minEst = state.auctionMinEst.toDoubleOrNull() ?: (startingPrice * 1.2)
+        val maxEst = state.auctionMaxEst.toDoubleOrNull() ?: (startingPrice * 2.0)
+        val endsAt = Instant.now().plusSeconds(86400).toString()
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCreatingAuction = true) }
+            try {
+                val result = createAuctionFromCreationUseCase(
+                    creationId = creation.id,
+                    startingPrice = startingPrice,
+                    estimatedMin = minEst,
+                    estimatedMax = maxEst,
+                    endsAt = endsAt
+                )
+
+                if (result.isSuccess) {
+                    _uiState.update { it.copy(isCreateAuctionSheetVisible = false, isCreatingAuction = false) }
+                    sendEffect(StudioEffect.ShowToast("Auction created successfully!"))
+                    loadData()
+                } else {
+                    val msg = result.exceptionOrNull()?.message ?: "Failed to create auction"
+                    sendEffect(StudioEffect.ShowToast(msg))
+                }
+            } catch (e: Exception) {
+                val msg = e.message ?: "An error occurred"
+                sendEffect(StudioEffect.ShowToast(msg))
+            } finally {
+                _uiState.update { it.copy(isCreatingAuction = false) }
             }
         }
     }

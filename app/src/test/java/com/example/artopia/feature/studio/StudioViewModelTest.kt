@@ -4,6 +4,7 @@ import com.example.artopia.feature.studio.domain.model.CreationItem
 import com.example.artopia.feature.studio.domain.model.CreationStatus
 import com.example.artopia.feature.studio.domain.repository.StudioRepository
 import com.example.artopia.feature.studio.domain.usecase.GetStudioDataUseCase
+import com.example.artopia.feature.studio.domain.usecase.StudioFormValidator
 import com.example.artopia.feature.studio.domain.usecase.UploadCreationUseCase
 import com.example.artopia.feature.studio.presentation.viewmodel.StudioUiState
 import kotlinx.coroutines.runBlocking
@@ -45,6 +46,20 @@ class StudioViewModelTest {
         assertEquals(3, studioRepository.uploadedCreations.size)
         assertEquals("Golden Horizons", studioRepository.uploadedCreations.last().title)
         assertEquals(CreationStatus.IN_REVIEW, studioRepository.uploadedCreations.last().status)
+    }
+
+    @Test
+    fun `StudioFormValidator validates title and price inputs correctly`() {
+        val validator = StudioFormValidator()
+
+        val invalidResult = validator("", "-10")
+        assertFalse(invalidResult.isValid)
+        assertEquals("Title is required", invalidResult.titleError)
+        assertEquals("Enter a valid positive price", invalidResult.priceError)
+
+        val validResult = validator("Sunset Bay", "450.0")
+        assertTrue(validResult.isValid)
+        assertEquals(450.0, validResult.parsedPrice!!, 0.01)
     }
 
     @Test
@@ -113,6 +128,19 @@ private class FakeStudioRepository : StudioRepository {
                 imageUrl = imageUrl
             )
         )
+        return Result.success(Unit)
+    }
+
+    override suspend fun createAuctionFromCreation(
+        creationId: String,
+        startingPrice: Double,
+        estimatedMin: Double,
+        estimatedMax: Double,
+        endsAt: String
+    ): Result<Unit> {
+        if (shouldFail) {
+            return Result.failure(Exception("Creation error"))
+        }
         return Result.success(Unit)
     }
 }

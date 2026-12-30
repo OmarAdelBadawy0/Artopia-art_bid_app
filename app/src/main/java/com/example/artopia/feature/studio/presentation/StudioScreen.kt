@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.artopia.core.preferences.AppTheme
+import com.example.artopia.feature.studio.presentation.components.CreateAuctionBottomSheet
 import com.example.artopia.feature.studio.presentation.components.MyCreationsSection
 import com.example.artopia.feature.studio.presentation.components.StudioHeader
 import com.example.artopia.feature.studio.presentation.components.StudioStatisticsSection
@@ -35,10 +36,17 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun StudioScreen(
     modifier: Modifier = Modifier,
+    isTabReselected: Boolean = false,
     viewModel: StudioViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(isTabReselected) {
+        if (isTabReselected) {
+            viewModel.onIntent(StudioIntent.OnReloadClicked)
+        }
+    }
 
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
@@ -97,7 +105,14 @@ fun StudioContent(
                     MyCreationsSection(
                         creations = uiState.creations,
                         onSeeAllClick = { onIntent(StudioIntent.OnSeeAllClicked) },
-                        onCreationClick = { onIntent(StudioIntent.OnCreationClicked(it)) }
+                        onCreationClick = { creationId ->
+                            val creation = uiState.creations.find { it.id == creationId }
+                            if (creation != null) {
+                                onIntent(StudioIntent.OnOpenCreateAuctionSheet(creation))
+                            } else {
+                                onIntent(StudioIntent.OnCreationClicked(creationId))
+                            }
+                        }
                     )
                 }
 
@@ -109,6 +124,13 @@ fun StudioContent(
 
         if (uiState.isUploadSheetVisible) {
             UploadArtworkBottomSheet(
+                uiState = uiState,
+                onIntent = onIntent
+            )
+        }
+
+        if (uiState.isCreateAuctionSheetVisible) {
+            CreateAuctionBottomSheet(
                 uiState = uiState,
                 onIntent = onIntent
             )

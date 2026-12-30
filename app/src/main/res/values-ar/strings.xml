@@ -56,6 +56,8 @@
     <string name="category_digital_art">فن رقمي</string>
     <string name="category_crafts">حرف يدوية</string>
     <string name="category_photography">تصوير فوتوغرافي</string>
+    <string name="no_auctions_in_category_title">لا توجد مزادات في هذه الفئة</string>
+    <string name="no_auctions_in_category_sub">جرب اختيار فئة أخرى أو تحقق لاحقاً.</string>
 
     <!-- Bottom Nav -->
     <string name="nav_explore">استكشف</string>
@@ -73,6 +75,9 @@
     <string name="min_bid_label">الحد الأدنى: $%s</string>
     <string name="place_your_bid_btn">قدم عرضك</string>
     <string name="place_your_bid_title">قدم عرضك</string>
+    <string name="quick_increments_title">زيادات سريعة</string>
+    <string name="your_bid_amount_title">مبلغ عرضك</string>
+    <string name="enable_auto_bidding_label">تفعيل المزايدة التلقائية</string>
     <string name="enable_auto_bid">تفعيل المزايدة التلقائية</string>
     <string name="auto_bid_subtitle">يقوم النظام بالمزايدة تدريجياً حتى حدك الأقصى</string>
     <string name="escrow_protection_title">عرضك: $%s · حماية الضمان</string>
@@ -81,6 +86,24 @@
     <string name="dimensions_info">الأبعاد:\n120 × 90 سم  ·  موثقة 1/1  ·  الشحن من مدريد</string>
     <string name="time_ago_s">منذ %s ثانية</string>
     <string name="bid_placed_success">تم تقديم العرض بنجاح!</string>
+    <string name="auction_not_found">المزاد غير موجود</string>
+
+    <!-- Studio Upload Strings -->
+    <string name="upload_new_artwork_title">رفع عمل فني جديد</string>
+    <string name="artwork_image_label">صورة العمل الفني</string>
+    <string name="artwork_title_label">عنوان العمل الفني</string>
+    <string name="price_usd_label">السعر ($)</string>
+    <string name="choose_image_gallery">انقر لاختيار صورة من المعرض</string>
+    <string name="btn_submit_review">إرسال للمراجعة</string>
+    <string name="selected_artwork_desc">العمل الفني المختار</string>
+    <string name="remove_image_desc">إزالة الصورة</string>
+
+    <!-- Profile & Form Strings -->
+    <string name="btn_cancel">إلغاء</string>
+    <string name="btn_save_changes">حفظ التغييرات</string>
+    <string name="btn_retry">إعادة المحاولة</string>
+    <string name="profile_name_label">الاسم الكامل</string>
+    <string name="profile_bio_label">السيرة الذاتية</string>
 
     <!-- Content Descriptions & Accessibility -->
     <string name="nav_back_desc">رجوع</string>

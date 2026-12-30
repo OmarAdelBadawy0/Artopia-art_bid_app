@@ -56,6 +56,8 @@
     <string name="category_digital_art">Digital Art</string>
     <string name="category_crafts">Crafts</string>
     <string name="category_photography">Photography</string>
+    <string name="no_auctions_in_category_title">No auctions in this category</string>
+    <string name="no_auctions_in_category_sub">Try selecting another category or check back later.</string>
 
     <!-- Bottom Nav -->
     <string name="nav_explore">Explore</string>
@@ -73,6 +75,9 @@
     <string name="min_bid_label">Min. Bid: $%s</string>
     <string name="place_your_bid_btn">Place your Bid</string>
     <string name="place_your_bid_title">Place Your Bid</string>
+    <string name="quick_increments_title">Quick Increments</string>
+    <string name="your_bid_amount_title">Your Bid Amount</string>
+    <string name="enable_auto_bidding_label">Enable Auto-Bidding</string>
     <string name="enable_auto_bid">Enable Auto-Bid (Proxy)</string>
     <string name="auto_bid_subtitle">System bids incrementally up to your limit</string>
     <string name="escrow_protection_title">Your Bid: $%s · Escrow Protection</string>
@@ -81,6 +86,24 @@
     <string name="dimensions_info">Dimensions:\n120 × 90 cm  ·  Certified 1/1  ·  Ships from Madrid</string>
     <string name="time_ago_s">%ss ago</string>
     <string name="bid_placed_success">Bid placed successfully!</string>
+    <string name="auction_not_found">Auction Not Found</string>
+
+    <!-- Studio Upload Strings -->
+    <string name="upload_new_artwork_title">Upload New Artwork</string>
+    <string name="artwork_image_label">Artwork Image</string>
+    <string name="artwork_title_label">Artwork Title</string>
+    <string name="price_usd_label">Price ($)</string>
+    <string name="choose_image_gallery">Tap to choose image from Gallery</string>
+    <string name="btn_submit_review">Submit for Review</string>
+    <string name="selected_artwork_desc">Selected Artwork</string>
+    <string name="remove_image_desc">Remove Image</string>
+
+    <!-- Profile & Form Strings -->
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="btn_retry">Retry</string>
+    <string name="profile_name_label">Full Name</string>
+    <string name="profile_bio_label">Bio</string>
 
     <!-- Content Descriptions & Accessibility -->
     <string name="nav_back_desc">Back</string>

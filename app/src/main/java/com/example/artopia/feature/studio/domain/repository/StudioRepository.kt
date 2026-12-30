@@ -10,4 +10,11 @@ interface StudioRepository {
         imageBytes: ByteArray? = null,
         imageUrl: String? = null
     ): Result<Unit>
+    suspend fun createAuctionFromCreation(
+        creationId: String,
+        startingPrice: Double,
+        estimatedMin: Double,
+        estimatedMax: Double,
+        endsAt: String
+    ): Result<Unit>
 }
