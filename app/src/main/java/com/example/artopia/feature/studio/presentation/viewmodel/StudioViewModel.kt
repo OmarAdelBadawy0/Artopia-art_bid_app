@@ -43,11 +43,19 @@ class StudioViewModel @Inject constructor(
                     it.copy(
                         isUploadSheetVisible = true,
                         uploadTitle = "",
+                        uploadDescription = "",
                         uploadPrice = "",
+                        uploadMedium = "",
+                        uploadWidth = "",
+                        uploadHeight = "",
+                        uploadUnit = "cm",
                         uploadImageUrl = null,
                         uploadImageBytes = null,
                         uploadTitleError = null,
-                        uploadPriceError = null
+                        uploadDescriptionError = null,
+                        uploadPriceError = null,
+                        uploadMediumError = null,
+                        uploadDimensionsError = null
                     )
                 }
             }
@@ -57,8 +65,26 @@ class StudioViewModel @Inject constructor(
             is StudioIntent.OnUploadTitleChanged -> {
                 _uiState.update { it.copy(uploadTitle = intent.title, uploadTitleError = null) }
             }
+            is StudioIntent.OnUploadDescriptionChanged -> {
+                _uiState.update { it.copy(uploadDescription = intent.description, uploadDescriptionError = null) }
+            }
             is StudioIntent.OnUploadPriceChanged -> {
                 _uiState.update { it.copy(uploadPrice = intent.price, uploadPriceError = null) }
+            }
+            is StudioIntent.OnUploadMediumChanged -> {
+                _uiState.update { it.copy(uploadMedium = intent.medium, uploadMediumError = null) }
+            }
+            is StudioIntent.OnUploadWidthChanged -> {
+                _uiState.update { it.copy(uploadWidth = intent.width, uploadDimensionsError = null) }
+            }
+            is StudioIntent.OnUploadHeightChanged -> {
+                _uiState.update { it.copy(uploadHeight = intent.height, uploadDimensionsError = null) }
+            }
+            is StudioIntent.OnUploadUnitChanged -> {
+                _uiState.update { it.copy(uploadUnit = intent.unit) }
+            }
+            is StudioIntent.OnUploadCategoryChanged -> {
+                _uiState.update { it.copy(uploadCategoryId = intent.categoryId, uploadCategoryError = null) }
             }
             is StudioIntent.OnUploadImageSelected -> {
                 _uiState.update { it.copy(uploadImageUrl = intent.url, uploadImageBytes = intent.bytes) }
@@ -130,13 +156,24 @@ class StudioViewModel @Inject constructor(
 
     private fun handleSubmitUploadCreation() {
         val state = _uiState.value
-        val validation = studioFormValidator(state.uploadTitle, state.uploadPrice)
+        val validation = studioFormValidator(
+            title = state.uploadTitle,
+            description = state.uploadDescription,
+            priceStr = state.uploadPrice,
+            medium = state.uploadMedium,
+            widthStr = state.uploadWidth,
+            heightStr = state.uploadHeight,
+            unit = state.uploadUnit
+        )
 
         if (!validation.isValid) {
             _uiState.update {
                 it.copy(
                     uploadTitleError = validation.titleError,
-                    uploadPriceError = validation.priceError
+                    uploadDescriptionError = validation.descriptionError,
+                    uploadPriceError = validation.priceError,
+                    uploadMediumError = validation.mediumError,
+                    uploadDimensionsError = validation.dimensionsError
                 )
             }
             return
@@ -147,7 +184,10 @@ class StudioViewModel @Inject constructor(
             try {
                 val result = uploadCreationUseCase(
                     title = state.uploadTitle.trim(),
+                    description = state.uploadDescription.trim(),
                     price = validation.parsedPrice!!,
+                    medium = state.uploadMedium.trim(),
+                    dimensions = validation.formattedDimensions ?: "${state.uploadWidth} × ${state.uploadHeight} ${state.uploadUnit}",
                     imageBytes = state.uploadImageBytes,
                     imageUrl = state.uploadImageUrl
                 )

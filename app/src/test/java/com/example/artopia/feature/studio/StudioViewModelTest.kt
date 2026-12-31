@@ -40,8 +40,17 @@ class StudioViewModelTest {
     }
 
     @Test
-    fun `uploadCreationUseCase uploads artwork successfully`() = runBlocking {
-        val result = uploadCreationUseCase("Golden Horizons", 1250.0, imageBytes = null, imageUrl = null)
+    fun `uploadCreationUseCase uploads artwork with description, medium, and dimensions successfully`() = runBlocking {
+        val result = uploadCreationUseCase(
+            title = "Golden Horizons",
+            description = "Original oil painting depicting coastal sunset",
+            price = 1250.0,
+            medium = "Oil on Linen",
+            dimensions = "120 × 90 cm",
+            year = "2025",
+            imageBytes = null,
+            imageUrl = null
+        )
         assertTrue(result.isSuccess)
         assertEquals(3, studioRepository.uploadedCreations.size)
         assertEquals("Golden Horizons", studioRepository.uploadedCreations.last().title)
@@ -49,17 +58,37 @@ class StudioViewModelTest {
     }
 
     @Test
-    fun `StudioFormValidator validates title and price inputs correctly`() {
+    fun `StudioFormValidator validates title, description, medium, and dimensions correctly`() {
         val validator = StudioFormValidator()
 
-        val invalidResult = validator("", "-10")
+        val invalidResult = validator(
+            title = "",
+            description = "",
+            priceStr = "-10",
+            medium = "",
+            widthStr = "0",
+            heightStr = "-5",
+            unit = "cm"
+        )
         assertFalse(invalidResult.isValid)
         assertEquals("Title is required", invalidResult.titleError)
+        assertEquals("Description is required", invalidResult.descriptionError)
         assertEquals("Enter a valid positive price", invalidResult.priceError)
+        assertEquals("Medium is required (e.g. Oil on Canvas)", invalidResult.mediumError)
+        assertEquals("Enter valid positive dimensions", invalidResult.dimensionsError)
 
-        val validResult = validator("Sunset Bay", "450.0")
+        val validResult = validator(
+            title = "Sunset Bay",
+            description = "Beautiful landscape painting",
+            priceStr = "450.0",
+            medium = "Acrylic",
+            widthStr = "80",
+            heightStr = "60",
+            unit = "cm"
+        )
         assertTrue(validResult.isValid)
         assertEquals(450.0, validResult.parsedPrice!!, 0.01)
+        assertEquals("80 × 60 cm", validResult.formattedDimensions)
     }
 
     @Test
@@ -110,9 +139,58 @@ private class FakeStudioRepository : StudioRepository {
         return Result.success(uploadedCreations)
     }
 
+    override suspend fun getCreationDetail(creationId: String): Result<CreationItem> {
+        if (shouldFail) {
+            return Result.failure(Exception("Creation not found"))
+        }
+        val found = uploadedCreations.find { it.id == creationId }
+            ?: uploadedCreations.firstOrNull()
+            ?: return Result.failure(Exception("Creation not found"))
+        return Result.success(found)
+    }
+
+    override suspend fun updateCreation(
+        creationId: String,
+        title: String,
+        description: String,
+        price: Double,
+        medium: String,
+        dimensions: String,
+        year: String,
+        imageBytes: ByteArray?,
+        imageUrl: String?
+    ): Result<Unit> {
+        if (shouldFail) {
+            return Result.failure(Exception("Update failed"))
+        }
+        val idx = uploadedCreations.indexOfFirst { it.id == creationId }
+        if (idx != -1) {
+            uploadedCreations[idx] = uploadedCreations[idx].copy(
+                title = title,
+                price = "$${price.toInt()}",
+                description = description,
+                medium = medium,
+                dimensions = dimensions
+            )
+        }
+        return Result.success(Unit)
+    }
+
+    override suspend fun deleteCreation(creationId: String, imageUrl: String?): Result<Unit> {
+        if (shouldFail) {
+            return Result.failure(Exception("Delete failed"))
+        }
+        uploadedCreations.removeAll { it.id == creationId }
+        return Result.success(Unit)
+    }
+
     override suspend fun uploadCreation(
         title: String,
+        description: String,
         price: Double,
+        medium: String,
+        dimensions: String,
+        year: String,
         imageBytes: ByteArray?,
         imageUrl: String?
     ): Result<Unit> {

@@ -9,6 +9,8 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.util.UUID
 import javax.inject.Inject
 
@@ -34,9 +36,26 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getCreationDetail(creationId: String): Result<CreationItem> {
+        return runCatching {
+            val dto = supabaseClient.postgrest["creations"]
+                .select {
+                    filter { eq("id", creationId) }
+                }
+                .decodeSingleOrNull<CreationDto>()
+                ?: throw NoSuchElementException("Creation with id $creationId not found")
+
+            dto.toCreationItem()
+        }
+    }
+
     override suspend fun uploadCreation(
         title: String,
+        description: String,
         price: Double,
+        medium: String,
+        dimensions: String,
+        year: String,
         imageBytes: ByteArray?,
         imageUrl: String?
     ): Result<Unit> {
@@ -57,7 +76,11 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
                         id = creationId,
                         userId = user.id,
                         title = title,
+                        description = description,
                         price = price,
+                        medium = medium,
+                        year = year,
+                        dimensions = dimensions,
                         status = "IN_REVIEW",
                         imageUrl = finalImageUrl
                     )
@@ -68,6 +91,65 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
                 }
                 throw e
             }
+        }
+    }
+
+    override suspend fun updateCreation(
+        creationId: String,
+        title: String,
+        description: String,
+        price: Double,
+        medium: String,
+        dimensions: String,
+        year: String,
+        imageBytes: ByteArray?,
+        imageUrl: String?
+    ): Result<Unit> {
+        return runCatching {
+            val user = supabaseClient.auth.currentUserOrNull()
+                ?: throw IllegalStateException("User must be authenticated to update creation")
+
+            var finalImageUrl = imageUrl
+
+            if (imageBytes != null && imageBytes.isNotEmpty()) {
+                finalImageUrl = storageDataSource.uploadArtworkImage(user.id, creationId, imageBytes)
+            }
+
+            supabaseClient.postgrest["creations"].update(
+                buildJsonObject {
+                    put("title", title)
+                    put("description", description)
+                    put("price", price)
+                    put("medium", medium)
+                    put("dimensions", dimensions)
+                    put("year", year)
+                    if (finalImageUrl != null) {
+                        put("image_url", finalImageUrl)
+                    }
+                }
+            ) {
+                filter { eq("id", creationId) }
+            }
+            Unit
+        }
+    }
+
+    override suspend fun deleteCreation(creationId: String, imageUrl: String?): Result<Unit> {
+        return runCatching {
+            val user = supabaseClient.auth.currentUserOrNull()
+                ?: throw IllegalStateException("User must be authenticated to delete creation")
+
+            supabaseClient.postgrest["creations"].delete {
+                filter {
+                    eq("id", creationId)
+                    eq("user_id", user.id)
+                }
+            }
+
+            if (!imageUrl.isNullOrBlank()) {
+                storageDataSource.deleteArtworkImage(user.id, creationId)
+            }
+            Unit
         }
     }
 
@@ -84,13 +166,13 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
 
             supabaseClient.postgrest.rpc(
                 function = "create_auction_from_creation",
-                parameters = mapOf(
-                    "p_creation_id" to creationId,
-                    "p_starting_price" to startingPrice,
-                    "p_estimated_min" to estimatedMin,
-                    "p_estimated_max" to estimatedMax,
-                    "p_ends_at" to endsAt
-                )
+                parameters = buildJsonObject {
+                    put("p_creation_id", creationId)
+                    put("p_starting_price", startingPrice)
+                    put("p_estimated_min", estimatedMin)
+                    put("p_estimated_max", estimatedMax)
+                    put("p_ends_at", endsAt)
+                }
             )
             Unit
         }

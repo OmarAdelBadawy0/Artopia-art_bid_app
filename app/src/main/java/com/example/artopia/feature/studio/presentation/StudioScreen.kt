@@ -23,6 +23,7 @@ import com.example.artopia.core.preferences.AppTheme
 import com.example.artopia.feature.studio.presentation.components.CreateAuctionBottomSheet
 import com.example.artopia.feature.studio.presentation.components.MyCreationsSection
 import com.example.artopia.feature.studio.presentation.components.StudioHeader
+import com.example.artopia.feature.studio.presentation.components.StudioSkeletonLoading
 import com.example.artopia.feature.studio.presentation.components.StudioStatisticsSection
 import com.example.artopia.feature.studio.presentation.components.UploadArtworkBottomSheet
 import com.example.artopia.feature.studio.presentation.components.UploadArtworkCard
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun StudioScreen(
     modifier: Modifier = Modifier,
+    onNavigateToCreationDetail: (String) -> Unit = {},
     isTabReselected: Boolean = false,
     viewModel: StudioViewModel = hiltViewModel()
 ) {
@@ -52,7 +54,7 @@ fun StudioScreen(
         viewModel.effect.collectLatest { effect ->
             when (effect) {
                 is StudioEffect.ShowToast -> Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
-                is StudioEffect.NavigateToDetail -> { }
+                is StudioEffect.NavigateToDetail -> onNavigateToCreationDetail(effect.creationId)
             }
         }
     }
@@ -60,6 +62,7 @@ fun StudioScreen(
     StudioContent(
         uiState = uiState,
         onIntent = viewModel::onIntent,
+        onCreationClick = onNavigateToCreationDetail,
         modifier = modifier
     )
 }
@@ -69,71 +72,69 @@ fun StudioScreen(
 fun StudioContent(
     uiState: StudioUiState,
     onIntent: (StudioIntent) -> Unit,
+    onCreationClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        PullToRefreshBox(
-            isRefreshing = uiState.isLoading,
-            onRefresh = { onIntent(StudioIntent.OnReloadClicked) },
-            modifier = Modifier.fillMaxSize()
-        ) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+    if (uiState.isLoading && uiState.creations.isEmpty()) {
+        StudioSkeletonLoading(modifier = modifier)
+    } else {
+        Box(modifier = modifier.fillMaxSize()) {
+            PullToRefreshBox(
+                isRefreshing = uiState.isLoading,
+                onRefresh = { onIntent(StudioIntent.OnReloadClicked) },
+                modifier = Modifier.fillMaxSize()
             ) {
-                item {
-                    StudioHeader()
-                }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    item {
+                        StudioHeader()
+                    }
 
-                item {
-                    UploadArtworkCard(
-                        onClick = { onIntent(StudioIntent.OnUploadArtworkClicked) }
-                    )
-                }
+                    item {
+                        UploadArtworkCard(
+                            onClick = { onIntent(StudioIntent.OnUploadArtworkClicked) }
+                        )
+                    }
 
-                item {
-                    StudioStatisticsSection(
-                        totalArtworksCount = uiState.totalArtworksCount,
-                        totalSales = uiState.totalSalesFormatted,
-                        followersCount = uiState.followersFormatted
-                    )
-                }
+                    item {
+                        StudioStatisticsSection(
+                            totalArtworksCount = uiState.totalArtworksCount,
+                            totalSales = uiState.totalSalesFormatted,
+                            followersCount = uiState.followersFormatted
+                        )
+                    }
 
-                item {
-                    MyCreationsSection(
-                        creations = uiState.creations,
-                        onSeeAllClick = { onIntent(StudioIntent.OnSeeAllClicked) },
-                        onCreationClick = { creationId ->
-                            val creation = uiState.creations.find { it.id == creationId }
-                            if (creation != null) {
-                                onIntent(StudioIntent.OnOpenCreateAuctionSheet(creation))
-                            } else {
-                                onIntent(StudioIntent.OnCreationClicked(creationId))
-                            }
-                        }
-                    )
-                }
+                    item {
+                        MyCreationsSection(
+                            creations = uiState.creations,
+                            onSeeAllClick = { onIntent(StudioIntent.OnSeeAllClicked) },
+                            onCreationClick = onCreationClick
+                        )
+                    }
 
-                item {
-                    Spacer(modifier = Modifier.height(80.dp))
+                    item {
+                        Spacer(modifier = Modifier.height(80.dp))
+                    }
                 }
             }
-        }
 
-        if (uiState.isUploadSheetVisible) {
-            UploadArtworkBottomSheet(
-                uiState = uiState,
-                onIntent = onIntent
-            )
-        }
+            if (uiState.isUploadSheetVisible) {
+                UploadArtworkBottomSheet(
+                    uiState = uiState,
+                    onIntent = onIntent
+                )
+            }
 
-        if (uiState.isCreateAuctionSheetVisible) {
-            CreateAuctionBottomSheet(
-                uiState = uiState,
-                onIntent = onIntent
-            )
+            if (uiState.isCreateAuctionSheetVisible) {
+                CreateAuctionBottomSheet(
+                    uiState = uiState,
+                    onIntent = onIntent
+                )
+            }
         }
     }
 }

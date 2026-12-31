@@ -10,6 +10,7 @@ fun CreationDto.toCreationItem(fallbackIndex: Int = 0): CreationItem {
         "PUBLISHED" -> CreationStatus.PUBLISHED
         "SOLD" -> CreationStatus.SOLD
         "IN_REVIEW" -> CreationStatus.IN_REVIEW
+        "REJECTED" -> CreationStatus.REJECTED
         else -> CreationStatus.DRAFT
     }
 
@@ -20,6 +21,11 @@ fun CreationDto.toCreationItem(fallbackIndex: Int = 0): CreationItem {
         title = title,
         price = formattedPrice,
         status = mappedStatus,
-        imageUrl = imageUrl
+        imageUrl = imageUrl,
+        description = description ?: "",
+        medium = medium ?: "",
+        dimensions = dimensions ?: "",
+        year = year ?: "",
+        categoryId = categoryId
     )
 }

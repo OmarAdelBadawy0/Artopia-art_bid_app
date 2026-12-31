@@ -6,6 +6,7 @@ enum class CreationStatus {
     PUBLISHED,
     SOLD,
     IN_REVIEW,
+    REJECTED,
     DRAFT
 }
 
@@ -15,5 +16,11 @@ data class CreationItem(
     val title: String,
     val price: String,
     val status: CreationStatus,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val description: String = "",
+    val medium: String = "",
+    val dimensions: String = "",
+    val year: String = "",
+    val categoryId: String? = null,
+    val activeAuctionId: String? = null
 )
