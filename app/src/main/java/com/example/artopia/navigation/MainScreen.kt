@@ -46,6 +46,7 @@ sealed class MainTabDestination(val route: String, val tab: HomeTab) {
 @Composable
 fun MainScreen(
     onNavigateToAuctionDetail: (String) -> Unit,
+    onNavigateToCreationDetail: (String) -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
@@ -96,6 +97,7 @@ fun MainScreen(
                     composable(MainTabDestination.Studio.route) {
                         val isReselected = reselectTrigger?.first == HomeTab.STUDIO
                         StudioScreen(
+                            onNavigateToCreationDetail = onNavigateToCreationDetail,
                             isTabReselected = isReselected
                         )
                     }

@@ -22,11 +22,12 @@ fun AuctionDto.toWishlistItem(isFavorite: Boolean = true): WishlistItem {
     val calculatedSeconds = computeRemainingSeconds(endsAt).toInt()
     val effectiveIsLive = isLive && calculatedSeconds > 0
     val resolvedTitle = creation?.title ?: title ?: ""
+    val effectiveBid = if (currentBid > 0.0) currentBid else startingPrice
 
     return WishlistItem(
         id = id,
         title = resolvedTitle,
-        currentBid = currentBid,
+        currentBid = effectiveBid,
         isLive = effectiveIsLive,
         endsAt = endsAt,
         imageUrl = creation?.imageUrl ?: imageUrl,

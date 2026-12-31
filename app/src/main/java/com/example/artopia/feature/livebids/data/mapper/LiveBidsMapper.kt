@@ -10,12 +10,13 @@ fun AuctionDto.toLiveAuctionItem(isFavorite: Boolean = false): LiveAuctionItem {
     val effectiveIsLive = isLive && calculatedSeconds > 0
     val resolvedTitle = creation?.title ?: title ?: ""
     val resolvedArtist = artist ?: "Artist"
+    val effectiveBid = if (currentBid > 0.0) currentBid else startingPrice
 
     return LiveAuctionItem(
         id = id,
         title = resolvedTitle,
         artist = resolvedArtist,
-        currentBid = currentBid,
+        currentBid = effectiveBid,
         remainingTime = formatSeconds(calculatedSeconds),
         remainingSeconds = calculatedSeconds,
         endsAt = endsAt,

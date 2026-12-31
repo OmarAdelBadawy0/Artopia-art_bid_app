@@ -23,6 +23,7 @@ import com.example.artopia.core.preferences.AppTheme
 import com.example.artopia.feature.livebids.domain.usecase.LiveBidFilter
 import com.example.artopia.feature.livebids.presentation.components.LiveAuctionCard
 import com.example.artopia.feature.livebids.presentation.components.LiveBidsHeader
+import com.example.artopia.feature.livebids.presentation.components.LiveBidsSkeletonLoading
 import com.example.artopia.feature.livebids.presentation.viewmodel.LiveBidsEffect
 import com.example.artopia.feature.livebids.presentation.viewmodel.LiveBidsIntent
 import com.example.artopia.feature.livebids.presentation.viewmodel.LiveBidsUiState
@@ -69,37 +70,41 @@ fun LiveBidsContent(
     onIntent: (LiveBidsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PullToRefreshBox(
-        isRefreshing = uiState.isLoading,
-        onRefresh = { onIntent(LiveBidsIntent.OnReloadClicked) },
-        modifier = modifier.fillMaxSize()
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    if (uiState.isLoading) {
+        LiveBidsSkeletonLoading(modifier = modifier)
+    } else {
+        PullToRefreshBox(
+            isRefreshing = uiState.isLoading,
+            onRefresh = { onIntent(LiveBidsIntent.OnReloadClicked) },
+            modifier = modifier.fillMaxSize()
         ) {
-            item {
-                LiveBidsHeader(
-                    selectedFilter = uiState.selectedFilter,
-                    onFilterSelected = { onIntent(LiveBidsIntent.OnFilterSelected(it)) }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    LiveBidsHeader(
+                        selectedFilter = uiState.selectedFilter,
+                        onFilterSelected = { onIntent(LiveBidsIntent.OnFilterSelected(it)) }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
 
-            items(
-                items = uiState.auctions,
-                key = { it.id }
-            ) { auction ->
-                LiveAuctionCard(
-                    auction = auction,
-                    onClick = { onIntent(LiveBidsIntent.OnAuctionClick(auction.id)) }
-                )
-            }
+                items(
+                    items = uiState.auctions,
+                    key = { it.id }
+                ) { auction ->
+                    LiveAuctionCard(
+                        auction = auction,
+                        onClick = { onIntent(LiveBidsIntent.OnAuctionClick(auction.id)) }
+                    )
+                }
 
-            item {
-                Spacer(modifier = Modifier.height(80.dp))
+                item {
+                    Spacer(modifier = Modifier.height(80.dp))
+                }
             }
         }
     }

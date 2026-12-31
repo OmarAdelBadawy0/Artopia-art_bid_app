@@ -25,6 +25,7 @@ import com.example.artopia.feature.home.contract.HomeUiEffect
 import com.example.artopia.feature.home.contract.HomeUiState
 import com.example.artopia.feature.home.presentation.components.HomeCategoriesSection
 import com.example.artopia.feature.home.presentation.components.HomeHeroSection
+import com.example.artopia.feature.home.presentation.components.HomeSkeletonLoading
 import com.example.artopia.feature.home.presentation.components.HomeTopBar
 import com.example.artopia.feature.home.presentation.components.HomeTrendingSection
 import com.example.artopia.ui.theme.ArtopiaTheme
@@ -71,49 +72,53 @@ fun HomeContent(
     onIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PullToRefreshBox(
-        isRefreshing = uiState.isLoading,
-        onRefresh = { onIntent(HomeIntent.OnReloadClicked) },
-        modifier = modifier.fillMaxSize()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 80.dp)
+    if (uiState.isLoading) {
+        HomeSkeletonLoading(modifier = modifier)
+    } else {
+        PullToRefreshBox(
+            isRefreshing = uiState.isLoading,
+            onRefresh = { onIntent(HomeIntent.OnReloadClicked) },
+            modifier = modifier.fillMaxSize()
         ) {
-            // Top User & Action Bar Component
-            HomeTopBar(
-                userName = uiState.userName,
-                userAvatarUrl = uiState.userAvatarUrl,
-                unreadNotifications = uiState.unreadNotifications,
-                onIntent = onIntent
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 80.dp)
+            ) {
+                // Top User & Action Bar Component
+                HomeTopBar(
+                    userName = uiState.userName,
+                    userAvatarUrl = uiState.userAvatarUrl,
+                    unreadNotifications = uiState.unreadNotifications,
+                    onIntent = onIntent
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            // Hero Headline Component
-            HomeHeroSection()
+                // Hero Headline Component
+                HomeHeroSection()
 
-            Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
-            // Categories Header & Horizontal List Component
-            HomeCategoriesSection(
-                categories = uiState.categories,
-                selectedCategoryId = uiState.selectedCategoryId,
-                onCategorySelected = { onIntent(HomeIntent.OnCategorySelected(it)) },
-                onSeeAllCategoriesClick = { onIntent(HomeIntent.OnSeeAllCategoriesClicked) }
-            )
+                // Categories Header & Horizontal List Component
+                HomeCategoriesSection(
+                    categories = uiState.categories,
+                    selectedCategoryId = uiState.selectedCategoryId,
+                    onCategorySelected = { onIntent(HomeIntent.OnCategorySelected(it)) },
+                    onSeeAllCategoriesClick = { onIntent(HomeIntent.OnSeeAllCategoriesClicked) }
+                )
 
-            Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-            // Trending Auctions Header & Staggered Grid Component
-            HomeTrendingSection(
-                auctions = uiState.filteredAuctions,
-                onAuctionClick = { onIntent(HomeIntent.OnAuctionClicked(it)) },
-                onFavoriteToggle = { onIntent(HomeIntent.OnToggleFavorite(it)) },
-                onSeeAllAuctionsClick = { onIntent(HomeIntent.OnSeeAllAuctionsClicked) }
-            )
+                // Trending Auctions Header & Staggered Grid Component
+                HomeTrendingSection(
+                    auctions = uiState.filteredAuctions,
+                    onAuctionClick = { onIntent(HomeIntent.OnAuctionClicked(it)) },
+                    onFavoriteToggle = { onIntent(HomeIntent.OnToggleFavorite(it)) },
+                    onSeeAllAuctionsClick = { onIntent(HomeIntent.OnSeeAllAuctionsClicked) }
+                )
+            }
         }
     }
 }

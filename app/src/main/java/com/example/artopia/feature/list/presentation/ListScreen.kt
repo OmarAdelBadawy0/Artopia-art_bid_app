@@ -20,6 +20,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.artopia.core.preferences.AppTheme
 import com.example.artopia.feature.list.presentation.components.ListHeader
+import com.example.artopia.feature.list.presentation.components.ListSkeletonLoading
 import com.example.artopia.feature.list.presentation.components.PaidArtworksSection
 import com.example.artopia.feature.list.presentation.components.WishlistSection
 import com.example.artopia.feature.list.presentation.viewmodel.ListEffect
@@ -68,35 +69,39 @@ fun ListContent(
     onIntent: (ListIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    PullToRefreshBox(
-        isRefreshing = uiState.isLoading,
-        onRefresh = { onIntent(ListIntent.OnReloadClicked) },
-        modifier = modifier.fillMaxSize()
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+    if (uiState.isLoading) {
+        ListSkeletonLoading(modifier = modifier)
+    } else {
+        PullToRefreshBox(
+            isRefreshing = uiState.isLoading,
+            onRefresh = { onIntent(ListIntent.OnReloadClicked) },
+            modifier = modifier.fillMaxSize()
         ) {
-            item {
-                ListHeader()
-            }
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                item {
+                    ListHeader()
+                }
 
-            item {
-                PaidArtworksSection(paidArtworks = uiState.paidArtworks)
-            }
+                item {
+                    PaidArtworksSection(paidArtworks = uiState.paidArtworks)
+                }
 
-            item {
-                WishlistSection(
-                    wishlist = uiState.wishlist,
-                    onAuctionClick = { onIntent(ListIntent.OnAuctionClick(it)) },
-                    onFavoriteToggle = { onIntent(ListIntent.OnToggleFavorite(it)) }
-                )
-            }
+                item {
+                    WishlistSection(
+                        wishlist = uiState.wishlist,
+                        onAuctionClick = { onIntent(ListIntent.OnAuctionClick(it)) },
+                        onFavoriteToggle = { onIntent(ListIntent.OnToggleFavorite(it)) }
+                    )
+                }
 
-            item {
-                Spacer(modifier = Modifier.height(80.dp))
+                item {
+                    Spacer(modifier = Modifier.height(80.dp))
+                }
             }
         }
     }

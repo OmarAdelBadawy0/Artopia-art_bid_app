@@ -1,6 +1,7 @@
 package com.example.artopia.feature.home.contract
 
 import androidx.compose.runtime.Immutable
+import com.example.artopia.R
 import com.example.artopia.domain.model.AuctionItem
 import com.example.artopia.domain.model.Category
 
@@ -12,12 +13,20 @@ enum class HomeTab {
     PROFILE
 }
 
+val defaultCategories = listOf(
+    Category("paintings", R.string.category_paintings),
+    Category("sculptures", R.string.category_sculptures),
+    Category("digital_art", R.string.category_digital_art),
+    Category("crafts", R.string.category_crafts),
+    Category("photography", R.string.category_photography)
+)
+
 @Immutable
 data class HomeUiState(
     val userName: String = "Alex Nova",
     val userAvatarUrl: String? = null,
     val unreadNotifications: Int = 1,
-    val categories: List<Category> = emptyList(),
+    val categories: List<Category> = defaultCategories,
     val selectedCategoryId: String? = null,
     val trendingAuctions: List<AuctionItem> = emptyList(),
     val selectedTab: HomeTab = HomeTab.EXPLORE,

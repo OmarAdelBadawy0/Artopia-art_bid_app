@@ -10,4 +10,10 @@ sealed class AppDestination(val route: String) {
             fun createRoute(auctionId: String) = "auction/$auctionId"
         }
     }
+    data class CreationDetail(val creationId: String = "") : AppDestination("creation/{creationId}") {
+        companion object {
+            const val ROUTE = "creation/{creationId}"
+            fun createRoute(creationId: String) = "creation/$creationId"
+        }
+    }
 }
