@@ -16,7 +16,9 @@ data class AuctionUiState(
     val errorMessage: String? = null,
     val progressFraction: Float = 0f,
     val formattedRemainingTime: String = "00h 00m 00s",
-    val remainingSeconds: Int = 0
+    val remainingSeconds: Int = 0,
+    val isBidExceedsMaxDialogVisible: Boolean = false,
+    val maxPriceForDialog: Double = 0.0
 )
 
 sealed interface AuctionIntent {
@@ -26,6 +28,7 @@ sealed interface AuctionIntent {
     data class OnToggleAutoBid(val enabled: Boolean) : AuctionIntent
     data object OnConfirmBidSubmit : AuctionIntent
     data object OnBuyNowClicked : AuctionIntent
+    data object OnDismissBidExceedsMaxDialog : AuctionIntent
     data object OnToggleFavorite : AuctionIntent
     data object OnBackClicked : AuctionIntent
     data object OnShareClicked : AuctionIntent

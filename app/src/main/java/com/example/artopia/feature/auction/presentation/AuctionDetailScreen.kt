@@ -2,7 +2,6 @@ package com.example.artopia.feature.auction.presentation
 
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +31,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +49,8 @@ import com.example.artopia.feature.auction.presentation.components.AuctionDetail
 import com.example.artopia.feature.auction.presentation.components.BidBottomSheet
 import com.example.artopia.feature.auction.presentation.components.BidHistorySection
 import com.example.artopia.feature.auction.presentation.components.BidProgressCard
+import com.example.artopia.ui.components.dialog.ArtopiaDialogType
+import com.example.artopia.ui.components.dialog.ArtopiaMessageDialog
 import com.example.artopia.ui.theme.ArtopiaTheme
 import com.example.artopia.ui.theme.artopiaColors
 import kotlinx.coroutines.flow.collectLatest
@@ -213,6 +213,20 @@ fun AuctionDetailContent(
             BidBottomSheet(
                 uiState = uiState,
                 onIntent = onIntent
+            )
+        }
+
+        // Situation A Dialog: Bid Exceeds Maximum Price
+        if (uiState.isBidExceedsMaxDialogVisible) {
+            ArtopiaMessageDialog(
+                title = "Maximum Price Reached",
+                message = "Your bid exceeds the maximum auction price of $${uiState.maxPriceForDialog.toInt()}. Use the Buy Now option to purchase this artwork.",
+                dialogType = ArtopiaDialogType.AUCTION,
+                primaryButtonText = "Buy Now",
+                onPrimaryButtonClick = { onIntent(AuctionIntent.OnBuyNowClicked) },
+                secondaryButtonText = "Cancel",
+                onSecondaryButtonClick = { onIntent(AuctionIntent.OnDismissBidExceedsMaxDialog) },
+                onDismissRequest = { onIntent(AuctionIntent.OnDismissBidExceedsMaxDialog) }
             )
         }
     }

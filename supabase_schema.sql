@@ -101,6 +101,11 @@ CREATE TABLE IF NOT EXISTS public.auctions (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Database Unique Constraint: Enforce ONE Auction Per Creation Lifetime
+CREATE UNIQUE INDEX IF NOT EXISTS idx_auctions_unique_creation_id
+ON public.auctions(creation_id)
+WHERE creation_id IS NOT NULL;
+
 -- 5. Bids Table
 CREATE TABLE IF NOT EXISTS public.bids (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -296,6 +301,11 @@ DECLARE
 BEGIN
     IF v_user_id IS NULL THEN
         RAISE EXCEPTION 'User must be authenticated to create an auction';
+    END IF;
+
+    -- Check if ANY auction already exists for this creation_id
+    IF EXISTS (SELECT 1 FROM public.auctions WHERE creation_id = p_creation_id) THEN
+        RAISE EXCEPTION 'An auction already exists for this creation. A creation can only be auctioned once in its lifetime.';
     END IF;
 
     -- Verify creation ownership

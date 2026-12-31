@@ -72,6 +72,9 @@ class AuctionViewModel @Inject constructor(
             is AuctionIntent.OnToggleAutoBid -> _uiState.update { it.copy(autoBidEnabled = intent.enabled) }
             AuctionIntent.OnConfirmBidSubmit -> handleConfirmBidSubmit()
             AuctionIntent.OnBuyNowClicked -> handleBuyNowSubmit()
+            AuctionIntent.OnDismissBidExceedsMaxDialog -> {
+                _uiState.update { it.copy(isBidExceedsMaxDialogVisible = false) }
+            }
             AuctionIntent.OnToggleFavorite -> {
                 val currentAuction = _uiState.value.auction ?: return
                 viewModelScope.launch {
@@ -176,7 +179,13 @@ class AuctionViewModel @Inject constructor(
         val newBidAmount = state.customBidAmount
 
         if (auction.estimatedMax > 0 && newBidAmount > auction.estimatedMax) {
-            sendEffect(AuctionUiEffect.ShowToast("Bid amount exceeds Buy Now price ($${auction.estimatedMax.toInt()}). Please use Buy Now to purchase."))
+            _uiState.update {
+                it.copy(
+                    isBidExceedsMaxDialogVisible = true,
+                    maxPriceForDialog = auction.estimatedMax,
+                    isBidSheetVisible = false
+                )
+            }
             return
         }
 
@@ -233,6 +242,7 @@ class AuctionViewModel @Inject constructor(
             try {
                 val result = buyNowUseCase(auction.id)
                 if (result.isSuccess) {
+                    _uiState.update { it.copy(isBidExceedsMaxDialogVisible = false) }
                     sendEffect(AuctionUiEffect.ShowToast("Congratulations! Artwork purchased via Buy Now!"))
                     loadAuctionDetail()
                 } else {

@@ -1,6 +1,5 @@
 package com.example.artopia.feature.studio.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,10 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.artopia.feature.studio.domain.model.CreationItem
 
 @Composable
@@ -50,12 +52,23 @@ fun CreationItemCard(
                 .height(115.dp)
                 .clip(RoundedCornerShape(12.dp))
         ) {
-            Image(
-                painter = painterResource(id = item.imageRes),
-                contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (!item.imageUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(item.imageUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = item.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(colorScheme.surfaceVariant)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -63,9 +76,11 @@ fun CreationItemCard(
         Text(
             text = item.title,
             fontSize = 14.sp,
+            lineHeight = 18.sp,
             fontWeight = FontWeight.Bold,
             color = colorScheme.onSurface,
-            maxLines = 1
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
 
         Spacer(modifier = Modifier.height(4.dp))

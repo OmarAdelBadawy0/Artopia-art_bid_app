@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -55,6 +57,7 @@ fun UploadArtworkBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 36.dp, top = 8.dp)
         ) {
@@ -83,11 +86,53 @@ fun UploadArtworkBottomSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Category Selection Component
+            if (uiState.categories.isNotEmpty()) {
+                StudioCategorySelector(
+                    categories = uiState.categories,
+                    selectedCategoryId = uiState.uploadCategoryId,
+                    onCategorySelected = { onIntent(StudioIntent.OnUploadCategoryChanged(it)) }
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
             // Artwork Title Field Component
             StudioTitleInputField(
                 title = uiState.uploadTitle,
                 onTitleChanged = { onIntent(StudioIntent.OnUploadTitleChanged(it)) },
                 errorMessage = uiState.uploadTitleError
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Artwork Description Field Component
+            StudioDescriptionInputField(
+                description = uiState.uploadDescription,
+                onDescriptionChanged = { onIntent(StudioIntent.OnUploadDescriptionChanged(it)) },
+                errorMessage = uiState.uploadDescriptionError
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Artwork Medium Field Component
+            StudioMediumInputField(
+                medium = uiState.uploadMedium,
+                onMediumChanged = { onIntent(StudioIntent.OnUploadMediumChanged(it)) },
+                errorMessage = uiState.uploadMediumError
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Artwork Dimensions Field Component
+            StudioDimensionsInputField(
+                width = uiState.uploadWidth,
+                onWidthChanged = { onIntent(StudioIntent.OnUploadWidthChanged(it)) },
+                height = uiState.uploadHeight,
+                onHeightChanged = { onIntent(StudioIntent.OnUploadHeightChanged(it)) },
+                unit = uiState.uploadUnit,
+                onUnitChanged = { onIntent(StudioIntent.OnUploadUnitChanged(it)) },
+                errorMessage = uiState.uploadDimensionsError
             )
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -15,6 +15,8 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.rpc
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import javax.inject.Inject
 
 class SupabaseAuctionRepositoryImpl @Inject constructor(
@@ -79,10 +81,25 @@ class SupabaseAuctionRepositoryImpl @Inject constructor(
 
             supabaseClient.postgrest.rpc(
                 function = "place_bid",
-                parameters = mapOf(
-                    "p_auction_id" to auctionId,
-                    "p_amount" to amount
-                )
+                parameters = buildJsonObject {
+                    put("p_auction_id", auctionId)
+                    put("p_amount", amount)
+                }
+            )
+            Unit
+        }
+    }
+
+    override suspend fun buyNow(auctionId: String): Result<Unit> {
+        return runCatching {
+            val user = supabaseClient.auth.currentUserOrNull()
+                ?: throw IllegalStateException("User must be authenticated to purchase artwork")
+
+            supabaseClient.postgrest.rpc(
+                function = "buy_now",
+                parameters = buildJsonObject {
+                    put("p_auction_id", auctionId)
+                }
             )
             Unit
         }

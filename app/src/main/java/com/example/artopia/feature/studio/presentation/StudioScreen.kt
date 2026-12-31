@@ -75,7 +75,7 @@ fun StudioContent(
     onCreationClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    if (uiState.isLoading && uiState.creations.isEmpty()) {
+    if (uiState.isLoading) {
         StudioSkeletonLoading(modifier = modifier)
     } else {
         Box(modifier = modifier.fillMaxSize()) {
