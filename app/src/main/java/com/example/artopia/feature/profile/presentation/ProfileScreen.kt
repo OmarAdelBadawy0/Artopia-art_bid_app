@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +28,9 @@ import com.example.artopia.feature.profile.presentation.components.ProfileEmptyS
 import com.example.artopia.feature.profile.presentation.components.ProfileHeader
 import com.example.artopia.feature.profile.presentation.components.ProfileIdentity
 import com.example.artopia.feature.profile.presentation.components.ProfileMenuSection
+import com.example.artopia.feature.profile.presentation.components.ProfileSkeletonLoading
 import com.example.artopia.feature.profile.presentation.components.ProfileStatisticsSection
+import com.example.artopia.feature.profile.presentation.components.SettingsBottomSheet
 import com.example.artopia.feature.profile.presentation.viewmodel.ProfileEffect
 import com.example.artopia.feature.profile.presentation.viewmodel.ProfileIntent
 import com.example.artopia.feature.profile.presentation.viewmodel.ProfileUiState
@@ -37,10 +41,17 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
+    isTabReselected: Boolean = false,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(isTabReselected) {
+        if (isTabReselected) {
+            viewModel.onIntent(ProfileIntent.OnReloadClicked)
+        }
+    }
 
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
@@ -57,6 +68,7 @@ fun ProfileScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileContent(
     uiState: ProfileUiState,
@@ -65,45 +77,62 @@ fun ProfileContent(
 ) {
     val profile = uiState.profile
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 80.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            Spacer(modifier = Modifier.height(12.dp))
+    if (uiState.isLoading && profile == null) {
+        ProfileSkeletonLoading(modifier = modifier)
+    } else {
+        Box(modifier = modifier.fillMaxSize()) {
+            PullToRefreshBox(
+                isRefreshing = uiState.isLoading,
+                onRefresh = { onIntent(ProfileIntent.OnReloadClicked) },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 80.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    Spacer(modifier = Modifier.height(12.dp))
 
-            if (profile != null) {
-                ProfileHeader(
-                    avatarUrl = profile.avatarUrl,
-                    onEditProfileClick = { onIntent(ProfileIntent.OnOpenEditProfileSheet) }
-                )
+                    if (profile != null) {
+                        ProfileHeader(
+                            avatarUrl = profile.avatarUrl,
+                            onEditProfileClick = { onIntent(ProfileIntent.OnOpenEditProfileSheet) }
+                        )
 
-                ProfileIdentity(profile = profile)
+                        ProfileIdentity(profile = profile)
 
-                ProfileStatisticsSection(profile = profile)
+                        ProfileStatisticsSection(profile = profile)
 
-                ProfileMenuSection(
-                    onMyOrdersClick = { onIntent(ProfileIntent.OnMyOrdersClicked) },
-                    onMyBidsClick = { onIntent(ProfileIntent.OnMyBidsClicked) },
-                    onSettingsClick = { onIntent(ProfileIntent.OnSettingsClicked) },
-                    onHelpClick = { onIntent(ProfileIntent.OnHelpClicked) }
-                )
-            } else {
-                ProfileEmptyState(
-                    onRetryClick = { onIntent(ProfileIntent.OnRetryClicked) }
+                        ProfileMenuSection(
+                            onMyOrdersClick = { onIntent(ProfileIntent.OnMyOrdersClicked) },
+                            onMyBidsClick = { onIntent(ProfileIntent.OnMyBidsClicked) },
+                            onSettingsClick = { onIntent(ProfileIntent.OnOpenSettingsSheet) },
+                            onHelpClick = { onIntent(ProfileIntent.OnHelpClicked) }
+                        )
+                    } else {
+                        ProfileEmptyState(
+                            onRetryClick = { onIntent(ProfileIntent.OnRetryClicked) }
+                        )
+                    }
+                }
+            }
+
+            if (uiState.isEditProfileSheetVisible) {
+                EditProfileBottomSheet(
+                    uiState = uiState,
+                    onIntent = onIntent
                 )
             }
-        }
 
-        if (uiState.isEditProfileSheetVisible) {
-            EditProfileBottomSheet(
-                uiState = uiState,
-                onIntent = onIntent
-            )
+            if (uiState.isSettingsSheetVisible) {
+                SettingsBottomSheet(
+                    uiState = uiState,
+                    onIntent = onIntent
+                )
+            }
         }
     }
 }

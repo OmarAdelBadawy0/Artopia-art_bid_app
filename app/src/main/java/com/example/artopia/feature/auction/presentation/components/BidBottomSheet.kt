@@ -1,6 +1,5 @@
 package com.example.artopia.feature.auction.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,31 +17,30 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.artopia.R
 import com.example.artopia.feature.auction.contract.AuctionIntent
 import com.example.artopia.feature.auction.contract.AuctionUiState
@@ -58,7 +57,7 @@ fun BidBottomSheet(
     val customColors = MaterialTheme.artopiaColors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val auction = uiState.auction
+    val auction = uiState.auction ?: return
 
     ModalBottomSheet(
         onDismissRequest = { onIntent(AuctionIntent.OnDismissBidSheet) },
@@ -93,14 +92,29 @@ fun BidBottomSheet(
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(id = auction.imageRes),
-                    contentDescription = auction.title,
-                    contentScale = ContentScale.Crop,
+                Box(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(10.dp))
-                )
+                ) {
+                    if (!auction.imageUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(auction.imageUrl)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = auction.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(colorScheme.surfaceVariant)
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.width(14.dp))
 
@@ -113,134 +127,128 @@ fun BidBottomSheet(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = stringResource(id = R.string.min_bid_label, auction.estimatedMin.toInt()),
-                        fontSize = 13.sp,
-                        color = colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        text = stringResource(id = R.string.min_bid_label) + " $" + (auction.currentBid + 10.0).toInt(),
+                        fontSize = 12.sp,
+                        color = colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Large Bid Amount Card & Increment Quick Pills
+            // Quick Increment Chips (+$50, +$100, +$250)
+            Text(
+                text = "Quick Increments",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.Start)
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                QuickIncrementChip(
+                    amount = 50.0,
+                    onClick = { onIntent(AuctionIntent.OnSelectQuickIncrement(50.0)) },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickIncrementChip(
+                    amount = 100.0,
+                    onClick = { onIntent(AuctionIntent.OnSelectQuickIncrement(100.0)) },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickIncrementChip(
+                    amount = 250.0,
+                    onClick = { onIntent(AuctionIntent.OnSelectQuickIncrement(250.0)) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Custom Bid Display Box
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(colorScheme.surfaceVariant.copy(alpha = 0.35f))
-                    .border(1.dp, colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
-                    .padding(vertical = 20.dp, horizontal = 16.dp),
+                    .background(colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                    .border(1.5.dp, customColors.brandGold, RoundedCornerShape(20.dp))
+                    .padding(vertical = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
+                        text = "Your Bid Amount",
+                        fontSize = 12.sp,
+                        color = colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
                         text = "$${uiState.customBidAmount.toInt()}",
-                        fontSize = 42.sp,
+                        fontSize = 32.sp,
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Bold,
-                        color = colorScheme.onSurface
+                        color = customColors.brandGoldDark
                     )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Increment Pills
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(50.0, 100.0, 250.0, 500.0).forEach { inc ->
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(38.dp)
-                                    .clip(CircleShape)
-                                    .background(colorScheme.surfaceVariant.copy(alpha = 0.8f))
-                                    .border(1.dp, colorScheme.outline.copy(alpha = 0.25f), CircleShape)
-                                    .clickable { onIntent(AuctionIntent.OnSelectQuickIncrement(inc)) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "+$${inc.toInt()}",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Auto-Bid Proxy Switch Row
+            // Auto-Bid Toggle Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(colorScheme.surfaceVariant.copy(alpha = 0.35f))
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .clickable { onIntent(AuctionIntent.OnToggleAutoBid(!uiState.autoBidEnabled)) }
+                    .padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(if (uiState.autoBidEnabled) customColors.brandGoldDark else Color.Transparent)
+                        .border(1.5.dp, if (uiState.autoBidEnabled) customColors.brandGoldDark else colorScheme.outline, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (uiState.autoBidEnabled) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column {
                     Text(
-                        text = stringResource(id = R.string.enable_auto_bid),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = "Enable Auto-Bidding",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = stringResource(id = R.string.auto_bid_subtitle),
                         fontSize = 12.sp,
                         color = colorScheme.onSurfaceVariant
                     )
                 }
-
-                Switch(
-                    checked = uiState.autoBidEnabled,
-                    onCheckedChange = { onIntent(AuctionIntent.OnToggleAutoBid(it)) },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = customColors.brandGoldDark
-                    )
-                )
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            // Escrow Protection Card
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(customColors.brandGold.copy(alpha = 0.15f))
-                    .border(1.dp, customColors.brandGold.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-                    .padding(14.dp)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.escrow_protection_title, uiState.customBidAmount.toInt().toString()),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = customColors.brandGoldDark
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = stringResource(id = R.string.escrow_protection_desc),
-                    fontSize = 12.sp,
-                    color = colorScheme.onSurfaceVariant
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Primary Confirm Bid Button
+            // Confirm Bid Submit Button
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .shadow(elevation = 6.dp, shape = RoundedCornerShape(28.dp))
                     .clip(RoundedCornerShape(28.dp))
                     .background(
                         Brush.horizontalGradient(
@@ -257,36 +265,51 @@ fun BidBottomSheet(
                         strokeWidth = 2.5.dp
                     )
                 } else {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Lock,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(id = R.string.confirm_bid_button, uiState.customBidAmount.toInt().toString()),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
+                    Text(
+                        text = stringResource(id = R.string.confirm_bid_button),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
 
-            // Footer dimensions & shipping info
+@Composable
+private fun QuickIncrementChip(
+    amount: Double,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val customColors = MaterialTheme.artopiaColors
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .border(1.dp, colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Filled.Add,
+                contentDescription = null,
+                tint = customColors.brandGoldDark,
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = stringResource(id = R.string.dimensions_info),
-                fontSize = 12.sp,
-                color = colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 16.dp)
+                text = "$${amount.toInt()}",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = colorScheme.onSurface
             )
         }
     }

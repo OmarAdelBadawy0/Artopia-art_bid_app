@@ -5,6 +5,7 @@ import com.example.artopia.core.network.dto.BidDto
 import com.example.artopia.domain.model.AuctionItem
 import com.example.artopia.domain.repository.AuctionRepository
 import com.example.artopia.feature.auction.domain.model.BidHistory
+import com.example.artopia.feature.auction.domain.usecase.BuyNowUseCase
 import com.example.artopia.feature.auction.domain.usecase.CalculateBidProgressUseCase
 import com.example.artopia.feature.auction.domain.usecase.GetAuctionDetailUseCase
 import com.example.artopia.feature.auction.domain.usecase.PlaceBidUseCase
@@ -21,6 +22,7 @@ class AuctionViewModelTest {
     private lateinit var fakeRepository: FakeAuctionDetailRepository
     private lateinit var getAuctionDetailUseCase: GetAuctionDetailUseCase
     private lateinit var placeBidUseCase: PlaceBidUseCase
+    private lateinit var buyNowUseCase: BuyNowUseCase
     private lateinit var calculateBidProgressUseCase: CalculateBidProgressUseCase
 
     @Before
@@ -28,6 +30,7 @@ class AuctionViewModelTest {
         fakeRepository = FakeAuctionDetailRepository()
         getAuctionDetailUseCase = GetAuctionDetailUseCase(fakeRepository)
         placeBidUseCase = PlaceBidUseCase(fakeRepository)
+        buyNowUseCase = BuyNowUseCase(fakeRepository)
         calculateBidProgressUseCase = CalculateBidProgressUseCase()
     }
 
@@ -82,6 +85,12 @@ class AuctionViewModelTest {
         val result = placeBidUseCase("golden-tide", 800.0, "User")
         assertTrue(result.isSuccess)
     }
+
+    @Test
+    fun `BuyNowUseCase purchases artwork via Buy Now successfully`() = runBlocking {
+        val result = buyNowUseCase("golden-tide")
+        assertTrue(result.isSuccess)
+    }
 }
 
 private class FakeAuctionDetailRepository : AuctionRepository {
@@ -126,6 +135,10 @@ private class FakeAuctionDetailRepository : AuctionRepository {
     }
 
     override suspend fun placeBid(auctionId: String, amount: Double, userName: String): Result<Unit> {
+        return Result.success(Unit)
+    }
+
+    override suspend fun buyNow(auctionId: String): Result<Unit> {
         return Result.success(Unit)
     }
 }

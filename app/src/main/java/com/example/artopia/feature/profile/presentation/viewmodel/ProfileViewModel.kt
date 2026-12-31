@@ -2,6 +2,9 @@ package com.example.artopia.feature.profile.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.artopia.core.preferences.AppLanguage
+import com.example.artopia.core.preferences.AppTheme
+import com.example.artopia.core.preferences.UserPreferencesRepository
 import com.example.artopia.feature.profile.domain.usecase.GetUserProfileUseCase
 import com.example.artopia.feature.profile.domain.usecase.UpdateProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val updateProfileUseCase: UpdateProfileUseCase
+    private val updateProfileUseCase: UpdateProfileUseCase,
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -28,11 +32,25 @@ class ProfileViewModel @Inject constructor(
 
     init {
         loadData()
+        observePreferences()
+    }
+
+    private fun observePreferences() {
+        viewModelScope.launch {
+            userPreferencesRepository.userThemeFlow.collect { theme ->
+                _uiState.update { it.copy(selectedTheme = theme) }
+            }
+        }
+        viewModelScope.launch {
+            userPreferencesRepository.userLanguageFlow.collect { language ->
+                _uiState.update { it.copy(selectedLanguage = language) }
+            }
+        }
     }
 
     fun onIntent(intent: ProfileIntent) {
         when (intent) {
-            ProfileIntent.OnRetryClicked -> loadData()
+            ProfileIntent.OnRetryClicked, ProfileIntent.OnReloadClicked -> loadData()
             ProfileIntent.OnOpenEditProfileSheet -> {
                 val currentProfile = _uiState.value.profile
                 _uiState.update {
@@ -53,9 +71,24 @@ class ProfileViewModel @Inject constructor(
                 _uiState.update { it.copy(editBio = intent.bio) }
             }
             ProfileIntent.OnSaveProfileSubmit -> handleSaveProfileSubmit()
+            ProfileIntent.OnSettingsClicked, ProfileIntent.OnOpenSettingsSheet -> {
+                _uiState.update { it.copy(isSettingsSheetVisible = true) }
+            }
+            ProfileIntent.OnDismissSettingsSheet -> {
+                _uiState.update { it.copy(isSettingsSheetVisible = false) }
+            }
+            is ProfileIntent.OnThemeSelected -> {
+                viewModelScope.launch {
+                    userPreferencesRepository.setTheme(intent.theme)
+                }
+            }
+            is ProfileIntent.OnLanguageSelected -> {
+                viewModelScope.launch {
+                    userPreferencesRepository.setLanguage(intent.language)
+                }
+            }
             ProfileIntent.OnMyOrdersClicked -> sendEffect(ProfileEffect.ShowToast("My Orders"))
             ProfileIntent.OnMyBidsClicked -> sendEffect(ProfileEffect.ShowToast("My Bids"))
-            ProfileIntent.OnSettingsClicked -> sendEffect(ProfileEffect.ShowToast("Settings"))
             ProfileIntent.OnHelpClicked -> sendEffect(ProfileEffect.ShowToast("Help & Support"))
         }
     }

@@ -8,6 +8,7 @@ import com.example.artopia.domain.usecase.ToggleFavoriteUseCase
 import com.example.artopia.feature.auction.contract.AuctionIntent
 import com.example.artopia.feature.auction.contract.AuctionUiEffect
 import com.example.artopia.feature.auction.contract.AuctionUiState
+import com.example.artopia.feature.auction.domain.usecase.BuyNowUseCase
 import com.example.artopia.feature.auction.domain.usecase.CalculateBidProgressUseCase
 import com.example.artopia.feature.auction.domain.usecase.GetAuctionDetailUseCase
 import com.example.artopia.feature.auction.domain.usecase.PlaceBidUseCase
@@ -29,6 +30,7 @@ class AuctionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getAuctionDetailUseCase: GetAuctionDetailUseCase,
     private val placeBidUseCase: PlaceBidUseCase,
+    private val buyNowUseCase: BuyNowUseCase,
     private val calculateBidProgressUseCase: CalculateBidProgressUseCase,
     private val observeFavoriteIdsUseCase: ObserveFavoriteIdsUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase
@@ -69,6 +71,7 @@ class AuctionViewModel @Inject constructor(
             }
             is AuctionIntent.OnToggleAutoBid -> _uiState.update { it.copy(autoBidEnabled = intent.enabled) }
             AuctionIntent.OnConfirmBidSubmit -> handleConfirmBidSubmit()
+            AuctionIntent.OnBuyNowClicked -> handleBuyNowSubmit()
             AuctionIntent.OnToggleFavorite -> {
                 val currentAuction = _uiState.value.auction ?: return
                 viewModelScope.launch {
@@ -171,6 +174,12 @@ class AuctionViewModel @Inject constructor(
         }
 
         val newBidAmount = state.customBidAmount
+
+        if (auction.estimatedMax > 0 && newBidAmount > auction.estimatedMax) {
+            sendEffect(AuctionUiEffect.ShowToast("Bid amount exceeds Buy Now price ($${auction.estimatedMax.toInt()}). Please use Buy Now to purchase."))
+            return
+        }
+
         if (newBidAmount <= auction.currentBid) {
             sendEffect(AuctionUiEffect.ShowToast("Bid amount must be higher than current bid"))
             return
@@ -203,6 +212,35 @@ class AuctionViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 val msg = e.message ?: "An error occurred while placing bid"
+                sendEffect(AuctionUiEffect.ShowToast(msg))
+            } finally {
+                _uiState.update { it.copy(isSubmittingBid = false) }
+            }
+        }
+    }
+
+    private fun handleBuyNowSubmit() {
+        val state = _uiState.value
+        val auction = state.auction ?: return
+
+        if (!auction.isLive || state.remainingSeconds <= 0) {
+            sendEffect(AuctionUiEffect.ShowToast("Auction is no longer active"))
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmittingBid = true) }
+            try {
+                val result = buyNowUseCase(auction.id)
+                if (result.isSuccess) {
+                    sendEffect(AuctionUiEffect.ShowToast("Congratulations! Artwork purchased via Buy Now!"))
+                    loadAuctionDetail()
+                } else {
+                    val msg = result.exceptionOrNull()?.message ?: "Buy Now purchase failed"
+                    sendEffect(AuctionUiEffect.ShowToast(msg))
+                }
+            } catch (e: Exception) {
+                val msg = e.message ?: "An error occurred during Buy Now purchase"
                 sendEffect(AuctionUiEffect.ShowToast(msg))
             } finally {
                 _uiState.update { it.copy(isSubmittingBid = false) }

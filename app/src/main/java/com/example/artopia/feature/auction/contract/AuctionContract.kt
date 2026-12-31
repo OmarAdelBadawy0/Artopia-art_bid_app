@@ -25,6 +25,7 @@ sealed interface AuctionIntent {
     data class OnSelectQuickIncrement(val amountToAdd: Double) : AuctionIntent
     data class OnToggleAutoBid(val enabled: Boolean) : AuctionIntent
     data object OnConfirmBidSubmit : AuctionIntent
+    data object OnBuyNowClicked : AuctionIntent
     data object OnToggleFavorite : AuctionIntent
     data object OnBackClicked : AuctionIntent
     data object OnShareClicked : AuctionIntent

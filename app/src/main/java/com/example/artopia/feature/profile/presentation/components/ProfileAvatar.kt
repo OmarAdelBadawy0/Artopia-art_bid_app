@@ -1,6 +1,5 @@
 package com.example.artopia.feature.profile.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -17,9 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.artopia.R
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.artopia.ui.theme.artopiaColors
 
 @Composable
@@ -38,10 +38,13 @@ fun ProfileAvatar(
             .padding(3.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (!avatarUrl.isNull_or_blank()) {
-            Image(
-                painter = painterResource(id = R.drawable.onboarding_art_2_sculpture),
-                contentDescription = null,
+        if (!avatarUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(avatarUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = "Profile Picture",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
@@ -65,5 +68,3 @@ fun ProfileAvatar(
         }
     }
 }
-
-private fun String?.isNull_or_blank(): Boolean = this == null || this.isBlank()

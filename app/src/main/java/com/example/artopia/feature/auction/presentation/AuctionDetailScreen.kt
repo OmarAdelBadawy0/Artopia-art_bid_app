@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.artopia.R
 import com.example.artopia.core.preferences.AppTheme
 import com.example.artopia.domain.model.AuctionItem
 import com.example.artopia.feature.auction.contract.AuctionIntent
@@ -49,6 +46,7 @@ import com.example.artopia.feature.auction.contract.AuctionUiState
 import com.example.artopia.feature.auction.presentation.components.ArtworkSection
 import com.example.artopia.feature.auction.presentation.components.AuctionBottomActionBar
 import com.example.artopia.feature.auction.presentation.components.AuctionCountdownPill
+import com.example.artopia.feature.auction.presentation.components.AuctionDetailSkeletonLoading
 import com.example.artopia.feature.auction.presentation.components.AuctionDetailTopBar
 import com.example.artopia.feature.auction.presentation.components.BidBottomSheet
 import com.example.artopia.feature.auction.presentation.components.BidHistorySection
@@ -111,14 +109,7 @@ fun AuctionDetailContent(
             )
 
             if (uiState.isLoading && auction == null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = customColors.brandGold)
-                }
+                AuctionDetailSkeletonLoading(modifier = Modifier.weight(1f))
             } else if (auction == null) {
                 Box(
                     modifier = Modifier
