@@ -29,10 +29,12 @@ data class CategoryDto(
 @Serializable
 data class AuctionDto(
     val id: String,
-    val title: String,
-    val artist: String,
+    @SerialName("creation_id") val creationId: String? = null,
+    val title: String? = null,
+    val artist: String? = null,
     val year: String? = null,
     val medium: String? = null,
+    @SerialName("starting_price") val startingPrice: Double = 0.0,
     @SerialName("current_bid") val currentBid: Double = 0.0,
     @SerialName("estimated_min") val estimatedMin: Double = 0.0,
     @SerialName("estimated_max") val estimatedMax: Double = 0.0,
@@ -44,7 +46,8 @@ data class AuctionDto(
     val dimensions: String? = null,
     @SerialName("ships_from") val shipsFrom: String? = null,
     @SerialName("category_id") val categoryId: String? = null,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("creation") val creation: CreationDto? = null
 )
 
 @Serializable
@@ -73,8 +76,13 @@ data class CreationDto(
     val id: String? = null,
     @SerialName("user_id") val userId: String? = null,
     val title: String,
+    val description: String? = null,
     val price: Double = 0.0,
-    val status: String = "PUBLISHED",
+    val medium: String? = null,
+    val year: String? = null,
+    val dimensions: String? = null,
+    @SerialName("category_id") val categoryId: String? = null,
+    val status: String = "IN_REVIEW",
     @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("created_at") val createdAt: String? = null
 )

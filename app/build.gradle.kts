@@ -63,6 +63,7 @@ dependencies {
     implementation(libs.supabase.storage)
 
     implementation(libs.ktor.client.android)
+    implementation(libs.coil.compose)
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)

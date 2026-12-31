@@ -10,8 +10,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.artopia.feature.auction.presentation.AuctionDetailScreen
 import com.example.artopia.feature.auth.presentation.AuthScreen
-import com.example.artopia.feature.home.presentation.HomeScreen
 import com.example.artopia.feature.splashscreen.presentation.SplashScreen
+import com.example.artopia.feature.studio.presentation.CreationDetailHostScreen
 
 @Composable
 fun ArtopiaNavHost(
@@ -36,17 +36,20 @@ fun ArtopiaNavHost(
         composable(AppDestination.Auth.route) {
             AuthScreen(
                 onNavigateToHome = {
-                    navController.navigate(AppDestination.Home.route) {
+                    navController.navigate(AppDestination.Main.route) {
                         popUpTo(AppDestination.Auth.route) { inclusive = true }
                     }
                 }
             )
         }
 
-        composable(AppDestination.Home.route) {
-            HomeScreen(
+        composable(AppDestination.Main.route) {
+            MainScreen(
                 onNavigateToAuctionDetail = { auctionId ->
                     navController.navigate(AppDestination.AuctionDetail.createRoute(auctionId))
+                },
+                onNavigateToCreationDetail = { creationId ->
+                    navController.navigate(AppDestination.CreationDetail.createRoute(creationId))
                 }
             )
         }
@@ -60,6 +63,22 @@ fun ArtopiaNavHost(
             AuctionDetailScreen(
                 onBackClicked = {
                     navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = AppDestination.CreationDetail.ROUTE,
+            arguments = listOf(
+                navArgument("creationId") { type = NavType.StringType }
+            )
+        ) {
+            CreationDetailHostScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onNavigateToAuctionDetail = { auctionId ->
+                    navController.navigate(AppDestination.AuctionDetail.createRoute(auctionId))
                 }
             )
         }
