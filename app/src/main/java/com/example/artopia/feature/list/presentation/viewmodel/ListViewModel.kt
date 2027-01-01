@@ -6,6 +6,8 @@ import com.example.artopia.domain.usecase.LoadFavoritesUseCase
 import com.example.artopia.domain.usecase.ObserveFavoriteIdsUseCase
 import com.example.artopia.domain.usecase.ToggleFavoriteUseCase
 import com.example.artopia.feature.list.domain.usecase.GetMyListsUseCase
+import com.example.artopia.ui.components.dialog.ArtopiaDialogState
+import com.example.artopia.ui.components.dialog.ArtopiaDialogType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,9 +58,12 @@ class ListViewModel @Inject constructor(
                     val result = toggleFavoriteUseCase(intent.itemId)
                     if (result.isFailure) {
                         val msg = result.exceptionOrNull()?.message ?: "Failed to update favorite"
-                        sendEffect(ListEffect.ShowToast(msg))
+                        showDialog("Error", msg, ArtopiaDialogType.ERROR)
                     }
                 }
+            }
+            ListIntent.OnDismissDialog -> {
+                _uiState.update { it.copy(dialogState = ArtopiaDialogState()) }
             }
         }
     }
@@ -83,15 +88,27 @@ class ListViewModel @Inject constructor(
                 } else {
                     val msg = result.exceptionOrNull()?.message ?: "Failed to load lists"
                     _uiState.update { it.copy(errorMessage = msg, isLoading = false) }
-                    sendEffect(ListEffect.ShowToast(msg))
                 }
             } catch (e: Exception) {
                 val msg = e.message ?: "An unexpected error occurred"
                 _uiState.update { it.copy(errorMessage = msg, isLoading = false) }
-                sendEffect(ListEffect.ShowToast(msg))
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
+        }
+    }
+
+    private fun showDialog(title: String, message: String, type: ArtopiaDialogType) {
+        _uiState.update {
+            it.copy(
+                dialogState = ArtopiaDialogState(
+                    isVisible = true,
+                    title = title,
+                    message = message,
+                    dialogType = type,
+                    primaryButtonText = "OK"
+                )
+            )
         }
     }
 

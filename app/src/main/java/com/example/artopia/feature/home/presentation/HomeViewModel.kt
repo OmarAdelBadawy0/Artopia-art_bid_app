@@ -10,6 +10,8 @@ import com.example.artopia.feature.home.contract.HomeUiEffect
 import com.example.artopia.feature.home.contract.HomeUiState
 import com.example.artopia.feature.home.domain.usecase.GetHomeExploreUseCase
 import com.example.artopia.feature.profile.domain.usecase.GetUserProfileUseCase
+import com.example.artopia.ui.components.dialog.ArtopiaDialogState
+import com.example.artopia.ui.components.dialog.ArtopiaDialogType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,18 +98,35 @@ class HomeViewModel @Inject constructor(
                     val result = toggleFavoriteUseCase(intent.auctionId)
                     if (result.isFailure) {
                         val msg = result.exceptionOrNull()?.message ?: "Failed to update favorite"
-                        sendEffect(HomeUiEffect.ShowToast(msg))
+                        showDialog("Error", msg, ArtopiaDialogType.ERROR)
                     }
                 }
             }
             is HomeIntent.OnTabSelected -> {
                 _uiState.update { it.copy(selectedTab = intent.tab) }
             }
-            HomeIntent.OnNotificationClicked -> sendEffect(HomeUiEffect.ShowToast("Notifications"))
-            HomeIntent.OnSearchClicked -> sendEffect(HomeUiEffect.ShowToast("Search"))
-            HomeIntent.OnSeeAllCategoriesClicked -> sendEffect(HomeUiEffect.ShowToast("See All Categories"))
-            HomeIntent.OnSeeAllAuctionsClicked -> sendEffect(HomeUiEffect.ShowToast("See All Auctions"))
+            HomeIntent.OnDismissDialog -> {
+                _uiState.update { it.copy(dialogState = ArtopiaDialogState()) }
+            }
+            HomeIntent.OnNotificationClicked -> showDialog("Notifications", "You have 1 new notification.", ArtopiaDialogType.INFO)
+            HomeIntent.OnSearchClicked -> showDialog("Search", "Search for masterpieces or artists.", ArtopiaDialogType.INFO)
+            HomeIntent.OnSeeAllCategoriesClicked -> showDialog("Categories", "Viewing all art categories.", ArtopiaDialogType.INFO)
+            HomeIntent.OnSeeAllAuctionsClicked -> showDialog("Trending Auctions", "Viewing all active auctions.", ArtopiaDialogType.INFO)
             HomeIntent.OnReloadClicked -> loadData()
+        }
+    }
+
+    private fun showDialog(title: String, message: String, type: ArtopiaDialogType) {
+        _uiState.update {
+            it.copy(
+                dialogState = ArtopiaDialogState(
+                    isVisible = true,
+                    title = title,
+                    message = message,
+                    dialogType = type,
+                    primaryButtonText = "OK"
+                )
+            )
         }
     }
 

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.example.artopia.R
 import com.example.artopia.domain.model.AuctionItem
 import com.example.artopia.domain.model.Category
+import com.example.artopia.ui.components.dialog.ArtopiaDialogState
 
 enum class HomeTab {
     EXPLORE,
@@ -30,7 +31,8 @@ data class HomeUiState(
     val selectedCategoryId: String? = null,
     val trendingAuctions: List<AuctionItem> = emptyList(),
     val selectedTab: HomeTab = HomeTab.EXPLORE,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val dialogState: ArtopiaDialogState = ArtopiaDialogState()
 ) {
     val filteredAuctions: List<AuctionItem>
         get() = if (selectedCategoryId.isNullOrBlank()) {
@@ -52,9 +54,9 @@ sealed interface HomeIntent {
     data object OnSeeAllCategoriesClicked : HomeIntent
     data object OnSeeAllAuctionsClicked : HomeIntent
     data object OnReloadClicked : HomeIntent
+    data object OnDismissDialog : HomeIntent
 }
 
 sealed interface HomeUiEffect {
     data class NavigateToAuctionDetail(val auctionId: String) : HomeUiEffect
-    data class ShowToast(val message: String) : HomeUiEffect
 }
