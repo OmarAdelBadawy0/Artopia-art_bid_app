@@ -6,6 +6,8 @@ import com.example.artopia.feature.studio.domain.usecase.CreateAuctionFromCreati
 import com.example.artopia.feature.studio.domain.usecase.GetStudioDataUseCase
 import com.example.artopia.feature.studio.domain.usecase.StudioFormValidator
 import com.example.artopia.feature.studio.domain.usecase.UploadCreationUseCase
+import com.example.artopia.ui.components.dialog.ArtopiaDialogState
+import com.example.artopia.ui.components.dialog.ArtopiaDialogType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +64,9 @@ class StudioViewModel @Inject constructor(
             StudioIntent.OnDismissUploadSheet -> {
                 _uiState.update { it.copy(isUploadSheetVisible = false) }
             }
+            StudioIntent.OnDismissDialog -> {
+                _uiState.update { it.copy(dialogState = ArtopiaDialogState()) }
+            }
             is StudioIntent.OnUploadTitleChanged -> {
                 _uiState.update { it.copy(uploadTitle = intent.title, uploadTitleError = null) }
             }
@@ -95,7 +100,7 @@ class StudioViewModel @Inject constructor(
                     it.copy(
                         isCreateAuctionSheetVisible = true,
                         selectedCreationForAuction = intent.creation,
-                        auctionStartingPrice = intent.creation.price.replace("[^0-9.]".toRegex(), ""),
+                        auctionStartingPrice = "",
                         auctionMinEst = "",
                         auctionMaxEst = ""
                     )
@@ -114,7 +119,7 @@ class StudioViewModel @Inject constructor(
                 _uiState.update { it.copy(auctionMaxEst = intent.price) }
             }
             StudioIntent.OnSubmitCreateAuction -> handleSubmitCreateAuction()
-            StudioIntent.OnSeeAllClicked -> sendEffect(StudioEffect.ShowToast("See All Creations"))
+            StudioIntent.OnSeeAllClicked -> showDialog("My Creations", "Viewing all portfolio creations.", ArtopiaDialogType.INFO)
             StudioIntent.OnRetryClicked, StudioIntent.OnReloadClicked -> loadData()
             is StudioIntent.OnCreationClicked -> sendEffect(StudioEffect.NavigateToDetail(intent.creationId))
         }
@@ -141,13 +146,11 @@ class StudioViewModel @Inject constructor(
                     onFailure = { throwable ->
                         val msg = throwable.message ?: "Failed to load studio data"
                         _uiState.update { it.copy(errorMessage = msg, isLoading = false) }
-                        sendEffect(StudioEffect.ShowToast(msg))
                     }
                 )
             } catch (e: Exception) {
                 val msg = e.message ?: "An unexpected error occurred"
                 _uiState.update { it.copy(errorMessage = msg, isLoading = false) }
-                sendEffect(StudioEffect.ShowToast(msg))
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -194,15 +197,15 @@ class StudioViewModel @Inject constructor(
 
                 if (result.isSuccess) {
                     _uiState.update { it.copy(isUploadSheetVisible = false, isUploading = false) }
-                    sendEffect(StudioEffect.ShowToast("Artwork submitted for review!"))
+                    showDialog("Submission Successful", "Artwork submitted for review!", ArtopiaDialogType.SUCCESS)
                     loadData()
                 } else {
                     val msg = result.exceptionOrNull()?.message ?: "Upload failed"
-                    sendEffect(StudioEffect.ShowToast(msg))
+                    showDialog("Upload Failed", msg, ArtopiaDialogType.ERROR)
                 }
             } catch (e: Exception) {
                 val msg = e.message ?: "An error occurred during upload"
-                sendEffect(StudioEffect.ShowToast(msg))
+                showDialog("Error", msg, ArtopiaDialogType.ERROR)
             } finally {
                 _uiState.update { it.copy(isUploading = false) }
             }
@@ -230,18 +233,57 @@ class StudioViewModel @Inject constructor(
 
                 if (result.isSuccess) {
                     _uiState.update { it.copy(isCreateAuctionSheetVisible = false, isCreatingAuction = false) }
-                    sendEffect(StudioEffect.ShowToast("Auction created successfully!"))
+                    showDialog("Auction Created", "Your auction is now live!", ArtopiaDialogType.SUCCESS)
                     loadData()
                 } else {
                     val msg = result.exceptionOrNull()?.message ?: "Failed to create auction"
-                    sendEffect(StudioEffect.ShowToast(msg))
+                    if (isDuplicateAuctionError(msg)) {
+                        _uiState.update { it.copy(isCreateAuctionSheetVisible = false) }
+                        showDialog(
+                            title = "Auction Already Exists",
+                            message = "This artwork has already been listed in an auction. Each creation can only have one auction.",
+                            type = ArtopiaDialogType.WARNING
+                        )
+                    } else {
+                        showDialog("Auction Creation Failed", msg, ArtopiaDialogType.ERROR)
+                    }
                 }
             } catch (e: Exception) {
                 val msg = e.message ?: "An error occurred"
-                sendEffect(StudioEffect.ShowToast(msg))
+                if (isDuplicateAuctionError(msg)) {
+                    _uiState.update { it.copy(isCreateAuctionSheetVisible = false) }
+                    showDialog(
+                        title = "Auction Already Exists",
+                        message = "This artwork has already been listed in an auction. Each creation can only have one auction.",
+                        type = ArtopiaDialogType.WARNING
+                    )
+                } else {
+                    showDialog("Error", msg, ArtopiaDialogType.ERROR)
+                }
             } finally {
                 _uiState.update { it.copy(isCreatingAuction = false) }
             }
+        }
+    }
+
+    private fun isDuplicateAuctionError(msg: String?): Boolean {
+        if (msg == null) return false
+        return msg.contains("auction already exists", ignoreCase = true) ||
+               msg.contains("unique constraint", ignoreCase = true) ||
+               msg.contains("unique_creation_id", ignoreCase = true)
+    }
+
+    private fun showDialog(title: String, message: String, type: ArtopiaDialogType) {
+        _uiState.update {
+            it.copy(
+                dialogState = ArtopiaDialogState(
+                    isVisible = true,
+                    title = title,
+                    message = message,
+                    dialogType = type,
+                    primaryButtonText = "OK"
+                )
+            )
         }
     }
 

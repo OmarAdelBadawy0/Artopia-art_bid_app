@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.example.artopia.domain.model.Category
 import com.example.artopia.feature.home.contract.defaultCategories
 import com.example.artopia.feature.studio.domain.model.CreationItem
+import com.example.artopia.ui.components.dialog.ArtopiaDialogState
 
 @Immutable
 data class StudioUiState(
@@ -37,7 +38,8 @@ data class StudioUiState(
     val auctionStartingPrice: String = "",
     val auctionMinEst: String = "",
     val auctionMaxEst: String = "",
-    val isCreatingAuction: Boolean = false
+    val isCreatingAuction: Boolean = false,
+    val dialogState: ArtopiaDialogState = ArtopiaDialogState()
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -77,6 +79,7 @@ data class StudioUiState(
         if (auctionMinEst != other.auctionMinEst) return false
         if (auctionMaxEst != other.auctionMaxEst) return false
         if (isCreatingAuction != other.isCreatingAuction) return false
+        if (dialogState != other.dialogState) return false
 
         return true
     }
@@ -113,6 +116,7 @@ data class StudioUiState(
         result = 31 * result + auctionMinEst.hashCode()
         result = 31 * result + auctionMaxEst.hashCode()
         result = 31 * result + isCreatingAuction.hashCode()
+        result = 31 * result + dialogState.hashCode()
         return result
     }
 }
@@ -132,6 +136,7 @@ sealed interface StudioIntent {
     data object OnSubmitUploadCreation : StudioIntent
     data class OnOpenCreateAuctionSheet(val creation: CreationItem) : StudioIntent
     data object OnDismissCreateAuctionSheet : StudioIntent
+    data object OnDismissDialog : StudioIntent
     data class OnAuctionStartingPriceChanged(val price: String) : StudioIntent
     data class OnAuctionMinEstChanged(val price: String) : StudioIntent
     data class OnAuctionMaxEstChanged(val price: String) : StudioIntent
@@ -144,5 +149,4 @@ sealed interface StudioIntent {
 
 sealed interface StudioEffect {
     data class NavigateToDetail(val creationId: String) : StudioEffect
-    data class ShowToast(val message: String) : StudioEffect
 }

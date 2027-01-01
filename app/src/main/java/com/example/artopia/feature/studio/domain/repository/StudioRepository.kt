@@ -12,6 +12,7 @@ interface StudioRepository {
         medium: String,
         dimensions: String,
         year: String,
+        categoryId: String? = null,
         imageBytes: ByteArray? = null,
         imageUrl: String? = null
     ): Result<Unit>
@@ -23,6 +24,7 @@ interface StudioRepository {
         medium: String,
         dimensions: String,
         year: String,
+        categoryId: String? = null,
         imageBytes: ByteArray? = null,
         imageUrl: String? = null
     ): Result<Unit>

@@ -56,6 +56,7 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
         medium: String,
         dimensions: String,
         year: String,
+        categoryId: String?,
         imageBytes: ByteArray?,
         imageUrl: String?
     ): Result<Unit> {
@@ -81,6 +82,7 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
                         medium = medium,
                         year = year,
                         dimensions = dimensions,
+                        categoryId = categoryId,
                         status = "IN_REVIEW",
                         imageUrl = finalImageUrl
                     )
@@ -102,6 +104,7 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
         medium: String,
         dimensions: String,
         year: String,
+        categoryId: String?,
         imageBytes: ByteArray?,
         imageUrl: String?
     ): Result<Unit> {
@@ -123,6 +126,9 @@ class SupabaseStudioRepositoryImpl @Inject constructor(
                     put("medium", medium)
                     put("dimensions", dimensions)
                     put("year", year)
+                    if (categoryId != null) {
+                        put("category_id", categoryId)
+                    }
                     if (finalImageUrl != null) {
                         put("image_url", finalImageUrl)
                     }

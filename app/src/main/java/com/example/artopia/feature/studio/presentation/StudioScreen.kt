@@ -1,6 +1,5 @@
 package com.example.artopia.feature.studio.presentation
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -31,6 +29,7 @@ import com.example.artopia.feature.studio.presentation.viewmodel.StudioEffect
 import com.example.artopia.feature.studio.presentation.viewmodel.StudioIntent
 import com.example.artopia.feature.studio.presentation.viewmodel.StudioUiState
 import com.example.artopia.feature.studio.presentation.viewmodel.StudioViewModel
+import com.example.artopia.ui.components.dialog.ArtopiaMessageDialog
 import com.example.artopia.ui.theme.ArtopiaTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -42,7 +41,6 @@ fun StudioScreen(
     viewModel: StudioViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
     LaunchedEffect(isTabReselected) {
         if (isTabReselected) {
@@ -53,7 +51,6 @@ fun StudioScreen(
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
-                is StudioEffect.ShowToast -> Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
                 is StudioEffect.NavigateToDetail -> onNavigateToCreationDetail(effect.creationId)
             }
         }
@@ -133,6 +130,25 @@ fun StudioContent(
                 CreateAuctionBottomSheet(
                     uiState = uiState,
                     onIntent = onIntent
+                )
+            }
+
+            if (uiState.dialogState.isVisible) {
+                ArtopiaMessageDialog(
+                    title = uiState.dialogState.title,
+                    message = uiState.dialogState.message,
+                    dialogType = uiState.dialogState.dialogType,
+                    primaryButtonText = uiState.dialogState.primaryButtonText,
+                    onPrimaryButtonClick = {
+                        uiState.dialogState.onPrimaryClick?.invoke()
+                        onIntent(StudioIntent.OnDismissDialog)
+                    },
+                    secondaryButtonText = uiState.dialogState.secondaryButtonText,
+                    onSecondaryButtonClick = {
+                        uiState.dialogState.onSecondaryClick?.invoke()
+                        onIntent(StudioIntent.OnDismissDialog)
+                    },
+                    onDismissRequest = { onIntent(StudioIntent.OnDismissDialog) }
                 )
             }
         }

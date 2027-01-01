@@ -157,6 +157,7 @@ private class FakeStudioRepository : StudioRepository {
         medium: String,
         dimensions: String,
         year: String,
+        categoryId: String?,
         imageBytes: ByteArray?,
         imageUrl: String?
     ): Result<Unit> {
@@ -170,7 +171,8 @@ private class FakeStudioRepository : StudioRepository {
                 price = "$${price.toInt()}",
                 description = description,
                 medium = medium,
-                dimensions = dimensions
+                dimensions = dimensions,
+                categoryId = categoryId
             )
         }
         return Result.success(Unit)
@@ -191,6 +193,7 @@ private class FakeStudioRepository : StudioRepository {
         medium: String,
         dimensions: String,
         year: String,
+        categoryId: String?,
         imageBytes: ByteArray?,
         imageUrl: String?
     ): Result<Unit> {
